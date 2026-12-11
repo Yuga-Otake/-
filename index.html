@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>みんなでつくる仕様書</title>
-<meta name="claude:search" content="B2Bの商品企画で、お客様・営業・企画・開発が同じ仕様のたたき台に変更を提案し、何が変わったかを追える日本語のWebプロトタイプ。普段の言葉をAI（模擬）が仕様の差分に翻訳し、企画が採否を決め、その結果がお客様に返る。仕様案・提案と議論・決定履歴の3列に赤入れの差分が並ぶ。題材は設備停止時の映像とPLCデータの振り返り機能で、すべて架空。">
+<meta name="claude:search" content="B2Bの商品企画で、お客様・営業・企画・開発が同じ仕様のたたき台に変更を提案し、何が変わったかを追える日本語のWebプロトタイプ。普段の言葉をAI（模擬、または自分のGemini APIキー）が仕様の差分に翻訳し、企画が採否を決め、その結果がお客様に返る。仕様案・提案と議論・決定履歴の3列に赤入れの差分、項目ごとの経緯、企画向けの集計がある。題材は設備停止時の映像とPLCデータの振り返り機能で、すべて架空。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Schibsted+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -143,6 +143,42 @@ blockquote.raw{margin:10px 0;padding:8px 12px;background:var(--soft);border-radi
 @media(prefers-reduced-motion:reduce){.hl,.think::after{animation:none}}
 .jump{display:none}
 .empty{color:var(--mute);font-size:14px}
+.tools select{width:auto;background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent);font-size:14px;min-height:40px}
+.tools select option{color:#141210;background:#fff}
+.aichip{font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);align-self:center;white-space:nowrap}
+.aichip.on{background:var(--ins);border-color:var(--ins);color:#fff}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 40px)}
+dialog::backdrop{background:rgb(20 18 16/.45)}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.dh h2{margin:0;font-size:18px;flex:1}
+.db{padding:14px 16px 18px}
+.db label{display:block;font-size:13px;font-weight:700;margin:10px 0 3px}
+.db input[type=password],.db input[type=text]{font-size:16px;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.warn{font-size:13px;border-left:3px solid var(--brick);background:var(--soft);padding:6px 10px;margin:8px 0}
+.ok{color:var(--ins);font-weight:700}
+.err{color:var(--brick);font-weight:700}
+.tr{border-left:2px solid var(--ink);margin-left:6px;padding:0 0 14px 14px;position:relative}
+.tr::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--ink)}
+.tr.open::before{border-color:var(--brick)}
+.tr h3{margin:0 0 4px;font-size:15px}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tabs button{min-height:34px;padding:3px 12px;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:8px;margin-bottom:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.kpi b{display:block;font-family:"Schibsted Grotesk",sans-serif;font-size:28px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mute)}
+.agg{width:100%;border-collapse:collapse;background:var(--panel);font-size:14px}
+.agg th{text-align:left;font-size:12px;color:var(--mute);border-bottom:2px solid var(--ink);padding:6px 8px;white-space:nowrap}
+.agg td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+.agg td.n{text-align:right;font-family:"Schibsted Grotesk",sans-serif;font-size:22px;font-weight:700}
+.agg ul{margin:0;padding-left:1.1em}
+.bar{height:6px;background:var(--brick);border-radius:3px;margin-top:4px}
+.pt{font-size:13px;margin-top:4px;padding-left:8px;border-left:3px solid var(--hl);color:var(--ink)}
+body.pres main,body.pres #guide{zoom:1.14}
+body.pres #guide b{font-size:19px}
+body.pres .note{font-size:14px}
+@media(max-width:600px){.agg thead{display:none}.agg tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.agg td{border:0;padding:3px 8px}.agg td.n{text-align:left;font-size:18px}.agg td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute);font-weight:700}}
 @media(max-width:1180px) and (min-width:861px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"s p" "h p"}#col-hist{border-top:1px solid var(--line);border-right:1px solid var(--line)}}
 @media(max-width:860px){body{display:block;height:auto;padding-bottom:150px}main{display:block}.col{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.jump{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--line);overflow-x:auto}.jump a{flex:none;color:var(--ink);font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none}#guide{position:fixed;bottom:0;left:0;right:0;z-index:10;border-top:2px solid var(--ink);max-height:48vh;overflow:auto;box-shadow:0 -4px 12px rgb(0 0 0/.12)}.tools{margin-left:0}html{scroll-padding-top:56px}}
 @media(max-width:520px){.ai dl{grid-template-columns:minmax(0,1fr)}.ai dt{margin-top:4px}.roles button{padding:4px 9px}.brand h1{font-size:19px}}
@@ -152,8 +188,20 @@ blockquote.raw{margin:10px 0;padding:8px 12px;background:var(--soft);border-radi
 <header class="top">
   <div class="brand"><h1>みんなでつくる仕様書</h1><p>停止ふりかえり機能（仮称）／登場する会社・人物・データはすべて架空</p></div>
   <div class="roles" id="roles" aria-label="表示する役割（デモ用の切り替え）"></div>
-  <div class="tools"><button id="btn-demo" class="pri">デモを始める</button><button id="btn-reset">初期状態に戻す</button></div>
+  <div class="tools"><button id="btn-demo" class="pri">デモを始める</button><select id="mode" aria-label="見せ方"><option value="self">ひとりで試す</option><option value="pres">会議で見せる</option></select><button id="btn-ai">AI設定</button><span class="aichip" id="aichip"></span><button id="btn-reset">初期状態に戻す</button></div>
 </header>
+<dialog id="dlg-trace" aria-labelledby="trace-h"><div class="dh"><h2 id="trace-h">経緯</h2><button data-close>閉じる</button></div><div class="db" id="trace-b"></div></dialog>
+<dialog id="dlg-ai" aria-labelledby="ai-h"><div class="dh"><h2 id="ai-h">AI設定</h2><button data-close>閉じる</button></div><div class="db">
+  <label for="ai-mode">AIの応答</label><select id="ai-mode"><option value="mock">模擬（外部に送信しない）</option><option value="gemini">Gemini API（自分のAPIキー）</option></select>
+  <div id="ai-g">
+    <label for="ai-key">Gemini APIキー</label><input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="Google AI Studio で発行したキー">
+    <label style="font-weight:400;display:flex;gap:8px;align-items:center"><input type="checkbox" id="ai-rem"> このブラウザに保存する（オフならこのタブを閉じると消えます）</label>
+    <label for="ai-model">モデル</label><div class="row" style="margin:0"><select id="ai-model" style="flex:1"></select><button id="ai-list">キーで使えるモデルを取得</button></div>
+    <div class="row"><button class="pri" id="ai-test">接続テスト</button><button id="ai-clear">キーを消す</button><span id="ai-st" class="note"></span></div>
+    <p class="warn">Gemini を使うと、入力した発言・コメント・仕様案がGoogleのAPIに送信されます。架空の内容で試してください。キーはこのブラウザの中だけに保存され、ページやURLには含まれません。</p>
+    <p class="note">claude.ai で公開したページでは外部への通信がブラウザに止められるため、Gemini は使えません（自動で模擬に戻ります）。リポジトリの index.html を手元のブラウザで開くか、自社のWebサーバーに置いて使ってください。</p>
+  </div></div></dialog>
+<dialog id="dlg-sum" aria-labelledby="sum-h"><div class="dh"><h2 id="sum-h">体験したこと</h2><button data-close>閉じる</button></div><div class="db" id="sum-b"></div></dialog>
 <div id="guide" aria-live="polite"></div>
 <main>
   <nav class="jump" aria-label="列へ移動"><a href="#col-spec">仕様案</a><a href="#col-props">変更提案と議論</a><a href="#col-hist">決定履歴</a></nav>
@@ -168,7 +216,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ROLES={customer:{n:'お客様',who:'A社 保全課 山田'},sales:{n:'営業',who:'営業 佐藤'},planning:{n:'企画',who:'企画 鈴木'},dev:{n:'開発',who:'開発 高橋'}};
 const ORG='A社';
 const RES={adopted:'採用',partial:'一部採用',rejected:'見送り',hold:'保留',open:'検討中'};
-const KEY='minna-spec-proto-v1';
+const KEY='minna-spec-proto-v2';
 const now=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -193,16 +241,89 @@ const seed=()=>({v:3,role:'customer',n:10,
    cm:[{by:'dev',who:'開発 高橋',at:'12/06 09:10',vis:'shared',t:'4倍まではPLCデータを間引いて表示すれば対応できます。',tag:'条件'}],st:'adopted',dec:'d3'},
   {id:'pD',by:'dev',org:'',who:'開発 高橋',at:'12/09 17:40',vis:'internal',raw:'90日保存だと1台あたり約1.2TBになる見込み。保存期間を設備ごとに設定できるようにしたい。',
    ai:{op:'replace',itemId:'i41',secId:'s4',before:'停止の前後5分の映像を90日間保存する。',after:'停止の前後5分の映像を保存する。保存期間は設備ごとに30〜90日で設定できる。',why:'ストレージ費用を抑えるため（1台あたり約1.2TBの見込み）。',unk:['お客様ごとに必要な保存期間','監査などで長期保存が必要な現場があるか']},
+   cm:[],st:'open'},
+  {id:'pC',by:'customer',org:'C社',who:'C社 生産技術',at:'12/10 11:05',vis:'C社',raw:'10秒前だと短すぎて、異音が出始めたところが映っていません。30秒前から見られるとありがたいです。',
+   ai:{op:'replace',itemId:'i22',secId:'s2',before:'停止の10秒前から映像を再生する。',after:'停止の30秒前から映像を再生する。',why:'異音など停止の予兆が、停止の10秒より前から始まっていることがあるため。',unk:['設備によって必要な秒数が違うか','前後5分の保存範囲（4.1）の中で足りるか']},
+   cm:[{by:'sales',who:'営業 佐藤',at:'12/10 15:30',vis:'internal',t:'C社は射出成形機の現場。予兆は30秒〜1分前から出ることが多いそうです。',tag:'別の利用場面'}],st:'open'},
+  {id:'pE',by:'sales',org:'',who:'営業 佐藤',at:'12/10 16:12',vis:'internal',raw:'B社から、振り返り結果を協力会社の保全業者にも見せたいと相談がありました。',
+   ai:{op:'replace',itemId:'i42',secId:'s4',before:'振り返りにコメントを付けて社内で共有できる。',after:'振り返りにコメントを付けて共有できる。共有先に社外の協力会社を含められる。',why:'保全の一部を協力会社に委託している現場があるため。',unk:['社外に見せてよい映像の範囲','協力会社側のアカウント管理']},
    cm:[],st:'open'}],
  hist:[
   {id:'d1',v:1,at:'12/01',title:'たたき台を公開',res:'公開',ch:[],pub:'停止ふりかえり機能の最初のたたき台です。変更の提案をお待ちしています。',memo:''},
-  {id:'d2',v:2,at:'12/03',title:'停止イベント一覧の表示項目を追加',res:'採用',ch:[{no:'2.1',k:'mod',b:'停止イベント一覧から振り返る停止を選ぶ。',a:'停止イベント一覧（設備・時刻・停止コード）から振り返る停止を選ぶ。'}],pub:'停止を選ぶ手がかりとして、設備・時刻・停止コードを一覧に出します。',memo:'開発レビューでの指摘による。'},
-  {id:'d3',v:3,at:'12/08',title:'再生速度の上限を4倍に',res:'採用',pid:'pB',ch:[{no:'3.2',k:'mod',b:'再生速度は0.5〜2倍で切り替えられる。',a:'再生速度は0.5〜4倍で切り替えられる。'}],pub:'夜間の停止をまとめて見返す場面があるため、上限を4倍に広げます。',memo:'B社 品質管理からの要望。PLCデータは間引き表示で対応。'}]});
-const freshU=()=>({compose:{},cvis:'internal',think:false,draft:null,cm:{},dec:{},cmp:null,guide:-1,gdone:false,fin:false});
+  {id:'d2',v:2,at:'12/03',title:'停止イベント一覧の表示項目を追加',res:'採用',ch:[{id:'i21',no:'2.1',k:'mod',b:'停止イベント一覧から振り返る停止を選ぶ。',a:'停止イベント一覧（設備・時刻・停止コード）から振り返る停止を選ぶ。'}],pub:'停止を選ぶ手がかりとして、設備・時刻・停止コードを一覧に出します。',memo:'開発レビューでの指摘による。'},
+  {id:'d3',v:3,at:'12/08',title:'再生速度の上限を4倍に',res:'採用',pid:'pB',ch:[{id:'i32',no:'3.2',k:'mod',b:'再生速度は0.5〜2倍で切り替えられる。',a:'再生速度は0.5〜4倍で切り替えられる。'}],pub:'夜間の停止をまとめて見返す場面があるため、上限を4倍に広げます。',memo:'B社 品質管理からの要望。PLCデータは間引き表示で対応。'}]});
+const freshU=()=>({err:'',serr:'',tab:'list',compose:{},cvis:'internal',think:false,draft:null,cm:{},dec:{},cmp:null,guide:-1,gdone:false,fin:false});
 let S,U=freshU();
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.secs)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let MODE='self';try{MODE=localStorage.getItem('minna-spec-mode')||'self'}catch(e){}
+
+/* ---------- AI settings: key stays in this browser only ---------- */
+const AIK='minna-spec-ai';
+let AI={mode:'mock',key:'',model:'gemini-2.5-flash',remember:false,models:[]};
+try{const a=JSON.parse(localStorage.getItem(AIK)||sessionStorage.getItem(AIK)||'null');if(a)AI=Object.assign(AI,a)}catch(e){}
+const saveAI=()=>{try{const j=JSON.stringify(AI);if(AI.remember){localStorage.setItem(AIK,j);sessionStorage.removeItem(AIK)}else{sessionStorage.setItem(AIK,j);localStorage.removeItem(AIK)}}catch(e){}};
+const useG=()=>AI.mode==='gemini'&&!!AI.key;
+const GBASE='https://generativelanguage.googleapis.com/v1beta/';
+const netMsg=e=>e instanceof TypeError?'ブラウザがGeminiへの通信を止めました（claude.ai の公開ページでは外部通信が禁止されています。手元で index.html を開いてください）':e.message.replace(/[.。]\s*$/,'');
+async function gFetch(path,body){
+ const r=await fetch(GBASE+path,{method:body?'POST':'GET',headers:Object.assign({'x-goog-api-key':AI.key},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
+async function gemini(prompt,schema){
+ const j=await gFetch(`models/${encodeURIComponent(AI.model.replace(/^models\//,''))}:generateContent`,{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({temperature:.3},schema?{responseMimeType:'application/json',responseSchema:schema}:{})});
+ const t=((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||'').join('');if(!t)throw new Error('応答が空でした');return schema?JSON.parse(t):t}
+async function listModels(){
+ const j=await gFetch('models?pageSize=200');
+ const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,'')).filter(n=>/gemini/.test(n)&&!/image|tts|live|audio|embedding|banana|vision/.test(n));
+ const score=n=>{const v=parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);return(/flash/.test(n)?1000:0)+(/preview|exp/.test(n)?-500:0)+(/lite/.test(n)?-50:0)+v};
+ return ms.sort((a,b)=>score(b)-score(a))}
+const specText=()=>S.secs.map((s,si)=>`[${s.id}] ${si+1}章 ${s.t}\n`+s.items.filter(it=>textAt(it,S.v)!=null&&(!cust()||it.vis==='shared')).map(it=>`  (${it.id}) ${numOf(it.id)} ${textAt(it,S.v)}`).join('\n')).join('\n');
+async function aiTranslate(t){
+ const r=await gemini(`あなたはB2B製品の商品企画を手伝うAIです。議事録係ではありません。${ROLES[S.role].n}が普段の言葉で書いた要望を、「仕様のどこを、なぜ、どう変えるか」という変更提案に翻訳します。採否は企画が決めるので、あなたは決めません。
+ルール：
+- 既存の項目を書き換えるなら op="replace" とその itemId（丸括弧内のID）、新しい項目を足すなら op="add" と secId（角括弧内のID）。
+- after は仕様書の文体（「〜する。」）で1〜2文。原文にない機能や数値を足さない。
+- why は原文から読み取れる理由。原文に理由がなければ「（原文に理由の記載はありません）」。
+- unknowns は仕様を確定するためにまだ分からない点を2〜4個。ほかの項目と矛盾しそうな点（保存範囲など）があれば含める。
+- 目的が複数あっても勝手に一つにまとめない。
+
+現在の仕様案 v0.${S.v}：
+${specText()}
+
+発言者：${ROLES[S.role].n}
+原文：「${t}」`,{type:'OBJECT',properties:{op:{type:'STRING',enum:['replace','add']},itemId:{type:'STRING'},secId:{type:'STRING'},after:{type:'STRING'},why:{type:'STRING'},unknowns:{type:'ARRAY',items:{type:'STRING'}}},required:['op','secId','after','why','unknowns']});
+ const it=r.op==='replace'&&r.itemId&&find(r.itemId);
+ if(it&&textAt(it.it,S.v)!=null&&seeVis(it.it.vis))return{raw:t,op:'replace',itemId:r.itemId,secId:it.s.id,before:textAt(it.it,S.v),after:r.after,why:r.why,unk:r.unknowns||[],src:'gemini'};
+ const sec=S.secs.find(s=>s.id===r.secId)||S.secs.find(s=>s.id===(it&&it.s.id));
+ if(!sec)throw new Error('対象の章を特定できませんでした');
+ return{raw:t,op:'add',itemId:null,secId:sec.id,before:null,after:r.after,why:r.why,unk:r.unknowns||[],src:'gemini'};
+}
+const TAGS=['条件','制約','別の利用場面','コスト','質問','意見'];
+async function aiSynth(p){
+ const r=await gemini(`あなたは商品企画の議論を整理するAIです。次の変更提案と議論を整理してください。目的や利用場面が違う声は、一つの要望に丸めずに分けて残します。結論や採否は出しません。
+- tags：各コメントを ${TAGS.join('／')} のどれかに分類（index はコメント番号）
+- scenes：利用場面ごとに label（短い名前）、source（誰の声か）、text（社内向けの説明）、customerText（提案したお客様に見せてよい説明。他社の社名や、社内のみのコメントの具体的な内容は含めない）
+- conditions：実現の条件や制約。fromIndex は根拠のコメント番号（提案本文が根拠なら -1）
+- open：未解決の論点を2〜5個
+- note：整理の方針を1文で
+
+提案（${p.who}／${p.org?'お客様':ROLES[p.by].n}）
+原文：「${p.raw}」
+翻訳：${p.ai.op==='add'?'新規追加':numOf(p.ai.itemId)+'を変更'}／変更後「${p.ai.after}」／理由「${p.ai.why}」
+
+コメント：
+${p.cm.map((c,i)=>`#${i} [${ROLES[c.by].n}・${c.vis==='internal'?'社内のみ':'お客様にも公開'}] ${c.t}`).join('\n')}`,
+ {type:'OBJECT',properties:{tags:{type:'ARRAY',items:{type:'OBJECT',properties:{index:{type:'INTEGER'},tag:{type:'STRING',enum:TAGS}},required:['index','tag']}},
+  scenes:{type:'ARRAY',items:{type:'OBJECT',properties:{label:{type:'STRING'},source:{type:'STRING'},text:{type:'STRING'},customerText:{type:'STRING'}},required:['label','source','text','customerText']}},
+  conditions:{type:'ARRAY',items:{type:'OBJECT',properties:{text:{type:'STRING'},fromIndex:{type:'INTEGER'}},required:['text','fromIndex']}},
+  open:{type:'ARRAY',items:{type:'STRING'}},note:{type:'STRING'}},required:['tags','scenes','conditions','open','note']});
+ (r.tags||[]).forEach(x=>{if(p.cm[x.index])p.cm[x.index].tag=x.tag});
+ p.synth={n:p.cm.length,src:'gemini',note:r.note||'',scenes:(r.scenes||[]).map(s=>({l:s.label,src:s.source,t:s.text,c:s.customerText})),
+  conds:(r.conditions||[]).map(c=>({t:c.text,pub:c.fromIndex<0?p.vis!=='internal':!!(p.cm[c.fromIndex]&&p.cm[c.fromIndex].vis==='shared')})),open:r.open||[]};
+}
+const srcLabel=s=>s==='gemini'?'Gemini':s==='script'?'デモ台本':'模擬';
 
 /* ---------- visibility (demo switch; real product would enforce this on the server) ---------- */
 const cust=()=>S.role==='customer';
@@ -238,7 +359,7 @@ function mockAI(t){
  if(/復旧/.test(t)&&/誰/.test(t)&&!S.props.some(p=>p.demo))return{demo:true,raw:t,op:'replace',itemId:'i22',secId:'s2',before:textAt(find('i22').it,S.v),
   after:'停止時刻から探すのではなく、復旧操作の履歴（誰が・いつ操作したか）から該当時刻の映像に飛べるようにする。',
   why:'見たいのは停止の原因より、誰がどの操作で復旧させたか。夜勤明けに復旧方法を毎回聞き回っている（原文より）。今の仕様は停止時刻が起点なので、復旧の瞬間は早送りで探すしかない。',
-  unk:['「復旧操作」に含める操作の範囲（リセット、運転再開、段取り替えなど）','操作した人をどう特定するか（操作盤のログイン、IDカードなど）','停止直前の映像はなくなってもよいか、両方必要か','復旧が停止から5分以上あとだと、映像の保存範囲（4.1）から外れる']};
+  unk:['「復旧操作」に含める操作の範囲（リセット、運転再開、段取り替えなど）','操作した人をどう特定するか（操作盤のログイン、IDカードなど）','停止直前の映像はなくなってもよいか、両方必要か','復旧が停止から5分以上あとだと、映像の保存範囲（4.1）から外れる'],src:'script'};
  let target=null,add=null;
  if(/通知|アラート|メール|スマホ|知らせ/.test(t))add='s4';else for(const[id,re]of RULES)if(re.test(t)&&find(id)&&textAt(find(id).it,S.v)!=null){target=id;break}
  if(!target&&!add)add='s3';
@@ -248,11 +369,11 @@ function mockAI(t){
  const unk=[];if(!m)unk.push('なぜ必要か（どんな場面で困っているか）');
  unk.push(EXTRA[target||add],'対象となる設備・ライン');
  const why=m?(m[1]+m[2]).replace(/^[、\s]+/,'')+'。':'（原文に理由の記載はありません）';
- if(add)return{raw:t,op:'add',itemId:null,secId:add,before:null,after:`「${core}」に対応する。`,why,unk};
+ if(add)return{raw:t,op:'add',itemId:null,secId:add,before:null,after:`「${core}」に対応する。`,why,unk,src:'mock'};
  const before=textAt(find(target).it,S.v);let after=before;
  for(const n of t.matchAll(/(\d+(?:\.\d+)?)\s*(秒|分|日|倍|点|台|か月|ヶ月)/g)){const re=new RegExp('\\d+(?:\\.\\d+)?'+n[2]);if(re.test(after))after=after.replace(re,n[1]+n[2])}
  if(after===before)after=before.replace(/。$/,'')+`。あわせて「${core}」に対応する。`;
- return{raw:t,op:'replace',itemId:target,secId:find(target).s.id,before,after,why,unk};
+ return{raw:t,op:'replace',itemId:target,secId:find(target).s.id,before,after,why,unk,src:'mock'};
 }
 const demoSynth={note:'2つの声は目的が違うため、一つの要望にはまとめていません。',
  scenes:[{l:'復旧のふりかえり',src:'A社 保全課（提案の原文）',t:'誰がどの操作で復旧させたかを確かめ、手順を引き継ぎたい。',c:'誰がどの操作で復旧させたかを確かめ、手順を引き継ぎたい。'},
@@ -261,6 +382,7 @@ const demoSynth={note:'2つの声は目的が違うため、一つの要望に�
  open:['操作履歴が取れない設備で、復旧の瞬間をどう探すか','2つの入口を同じ画面に並べるか、切り替えるか','操作した人をどう特定するか','復旧が停止から5分以上あとの場合の映像の保存範囲（4.1）']};
 function synthOf(p){
  if(!p.cm.length)return null;
+ if(p.synth&&p.synth.n===p.cm.length)return p.synth;
  if(p.demo&&p.cm.some(c=>c.by==='dev')&&p.cm.some(c=>c.by==='sales'))return demoSynth;
  const scenes=[{l:'提案者の利用場面',src:p.who,t:p.ai.why,c:p.ai.why}];
  p.cm.filter(c=>c.tag==='別の利用場面').forEach(c=>scenes.push({l:'別の利用場面',src:c.who,t:c.t,c:c.vis==='shared'?c.t:'別の現場から、異なる使い方の声があります（詳細は非公開）。'}));
@@ -270,15 +392,18 @@ function synthOf(p){
 }
 
 /* ---------- actions ---------- */
-function translate(){
+async function translate(){
  if(U.think)return;const t=(U.compose[S.role]||'').trim();
  if(!t){const el=$('#ctext');if(el){el.focus();el.placeholder='まず、ここに普段の言葉で書いてください'}return}
- U.think=true;U.draft=null;render();
- setTimeout(()=>{U.think=false;U.draft=Object.assign(mockAI(t),{by:S.role,vis:S.role==='customer'?ORG:U.cvis});render();gCheck();const d=$('#draft');d&&d.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})},900);
+ const isDemo=/復旧/.test(t)&&/誰/.test(t)&&!S.props.some(p=>p.demo);
+ U.think=true;U.draft=null;U.err='';render();let d=null;
+ if(useG()){try{d=await aiTranslate(t)}catch(e){U.err='Geminiの応答を使えませんでした：'+netMsg(e)+'。代わりに模擬の応答を表示しています。'}}
+ if(!d){await sleep(900);d=mockAI(t)}
+ U.think=false;U.draft=Object.assign(d,{demo:isDemo,by:S.role,vis:S.role==='customer'?ORG:U.cvis});render();gCheck();const el=$('#draft');el&&el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
 }
 function submitDraft(){
  const d=U.draft;if(!d)return;
- const p={id:'p'+(++S.n),by:d.by,org:d.by==='customer'?ORG:'',who:ROLES[d.by].who,at:now(),raw:d.raw,vis:d.vis,demo:!!d.demo,
+ const p={id:'p'+(++S.n),by:d.by,org:d.by==='customer'?ORG:'',who:ROLES[d.by].who,at:now(),raw:d.raw,vis:d.vis,demo:!!d.demo,src:d.src||'mock',
   ai:{op:d.op,itemId:d.itemId,secId:d.secId,before:d.before,after:d.after.trim(),why:d.why.trim(),unk:d.unk.filter(Boolean)},cm:[],st:'open'};
  S.props.push(p);U.draft=null;U.compose[d.by]='';save();render();gCheck();go('prop-'+p.id);
 }
@@ -286,7 +411,13 @@ function addComment(id){
  const f=U.cm[id]||{};const t=(f.t||'').trim();if(!t){const el=document.querySelector(`[data-cm="${id}"]`);el&&el.focus();return}
  const p=S.props.find(x=>x.id===id);
  p.cm.push({by:S.role,who:ROLES[S.role].who,at:now(),vis:cust()?'shared':(f.vis||'internal'),t,tag:tagOf(t)});
- delete U.cm[id];save();render();gCheck();
+ delete U.cm[id];save();render();gCheck();runSynth(p);
+}
+const PEND={};
+async function runSynth(p){
+ if(!useG())return;PEND[p.id]=true;U.serr='';render();
+ try{await aiSynth(p);save()}catch(e){U.serr='Geminiでの整理に失敗しました：'+netMsg(e)+'。模擬の整理を表示しています。'}
+ delete PEND[p.id];render();
 }
 const defDec=p=>({res:'adopted',title:p.ai.op==='add'?`${secNo(p.ai.secId)}章に項目を追加`:`${numOf(p.ai.itemId)} を変更`,
  ops:[{kind:p.ai.op,itemId:p.ai.itemId,secId:p.ai.secId,text:p.ai.after}],iss:'',pub:'',memo:''});
@@ -321,21 +452,23 @@ function go(id){requestAnimationFrame(()=>{const el=document.getElementById(id);
 /* ---------- guided demo ---------- */
 const dp=()=>S.props.find(p=>p.demo);
 const STEPS=[
- {role:'customer',t:'いまの仕様案',d:'題材は「設備が止まったときの映像とPLCデータの振り返り」。左の仕様案 2.2 に「停止の10秒前から映像を再生する」とあります。いまはお客様（A社 山田さん）の画面です。',tg:()=>'#item-i22'},
- {role:'customer',t:'お客様が普段の言葉で書く',d:'お客様→営業→企画→開発の伝言の代わりに、お客様が同じたたき台に直接書き込みます。入力済みの文のまま「AIで仕様の変更案にする」を押してください。',tg:()=>'#btn-translate',enter(){if(!dp()&&!U.draft)U.compose.customer=DEMO.raw},done:()=>!!(U.draft&&U.draft.demo)||!!dp(),auto:translate,autoNext:true},
- {role:'customer',t:'AIが「どこを・なぜ・どう変えるか」に翻訳',d:'AIは議事録をとるのではなく、仕様の差分を作ります。原文・理由・まだ分からない点を確かめ、必要なら文言を直してから「この内容で提出」を押してください。',tg:()=>'#draft',done:()=>!!dp(),auto:submitDraft},
- {role:'dev',t:'開発が条件を出す',d:'画面が開発に切り替わりました。同じ提案に「できる条件」を書き込みます。公開範囲は「お客様にも公開」です。「コメントする」を押してください。',tg:()=>'#cf-'+dp().id,enter(){U.cm[dp().id]={t:DEMO.dev,vis:'shared'}},done:()=>dp().cm.some(c=>c.by==='dev'),auto(){addComment(dp().id)}},
- {role:'sales',t:'営業が別の現場の事情を返す',d:'営業は「別の現場では停止直前の映像も必要」と返します。他社名を含むので公開範囲は「社内のみ」です。「コメントする」を押してください。',tg:()=>'#cf-'+dp().id,enter(){U.cm[dp().id]={t:DEMO.sales,vis:'internal'}},done:()=>dp().cm.some(c=>c.by==='sales'),auto(){addComment(dp().id)}},
- {role:'planning',t:'AIは一つの要望に丸めない',d:'「復旧のふりかえり」と「停止原因の確認」は目的が違うので、AIはまとめずに並べ、開発の条件と未解決の論点を残します。確認できたら「次へ」。',tg:()=>'#synth-'+dp().id},
- {role:'planning',t:'企画が決める',d:'採否を決めるのは企画です。決定内容は入力済みです。「お客様への説明」と「社内メモ」が分かれている点を見てから「決定して仕様に反映」を押してください。',tg:()=>'#df-'+dp().id,enter(){U.dec[dp().id]=demoDec()},done:()=>dp().st!=='open',auto(){decide(dp().id)}},
- {role:'customer',t:'判断がお客様に返る',d:'お客様の画面に戻りました。自分の発言が仕様のどこに反映されたか、変更前後、採否の理由、引き続き相談する点が見えます。営業の社内メモや他社の原文は表示されません。',tg:()=>'#reflect'}];
+ {role:'customer',t:'いまの仕様案',d:'題材は「設備が止まったときの映像とPLCデータの振り返り」。左の仕様案 2.2 に「停止の10秒前から映像を再生する」とあります。いまはお客様（A社 山田さん）の画面です。',pt:'これまでは要望が営業→企画→開発と伝言され、仕様のどこがなぜ変わったかが途中で抜け落ちがちでした。',tg:()=>'#item-i22'},
+ {role:'customer',t:'お客様が普段の言葉で書く',d:'お客様→営業→企画→開発の伝言の代わりに、お客様が同じたたき台に直接書き込みます。入力済みの文のまま「AIで仕様の変更案にする」を押してください。',tg:()=>'#btn-translate',enter(){if(!dp()&&!U.draft)U.compose.customer=DEMO.raw},done:()=>!!(U.draft&&U.draft.demo)||!!dp(),pt:'お客様は仕様の言葉を知らなくてかまいません。いつもの言葉のまま書きます。',auto:translate,autoNext:true},
+ {role:'customer',t:'AIが「どこを・なぜ・どう変えるか」に翻訳',d:'AIは議事録をとるのではなく、仕様の差分を作ります。原文・理由・まだ分からない点を確かめ、必要なら文言を直してから「この内容で提出」を押してください。',tg:()=>'#draft',done:()=>!!dp(),pt:'AIの出力は提案の下書きです。お客様自身が確かめ、直してから出します。',auto:submitDraft},
+ {role:'dev',t:'開発が条件を出す',d:'画面が開発に切り替わりました。同じ提案に「できる条件」を書き込みます。公開範囲は「お客様にも公開」です。「コメントする」を押してください。',tg:()=>'#cf-'+dp().id,enter(){U.cm[dp().id]={t:DEMO.dev,vis:'shared'}},done:()=>dp().cm.some(c=>c.by==='dev'),pt:'条件は「できる・できない」ではなく、「どの設備ならできるか」として残ります。',auto(){addComment(dp().id)}},
+ {role:'sales',t:'営業が別の現場の事情を返す',d:'営業は「別の現場では停止直前の映像も必要」と返します。他社名を含むので公開範囲は「社内のみ」です。「コメントする」を押してください。',tg:()=>'#cf-'+dp().id,enter(){U.cm[dp().id]={t:DEMO.sales,vis:'internal'}},done:()=>dp().cm.some(c=>c.by==='sales'),pt:'「社内のみ」の書き込みは、お客様の画面には出ません。',auto(){addComment(dp().id)}},
+ {role:'planning',t:'AIは一つの要望に丸めない',d:'「復旧のふりかえり」と「停止原因の確認」は目的が違うので、AIはまとめずに並べ、開発の条件と未解決の論点を残します。確認できたら「次へ」。',pt:'「両方ほしい」と一言にまとめず、誰がどの場面で何を求めたかを分けて残します。',tg:()=>'#synth-'+dp().id},
+ {role:'planning',t:'企画が決める',d:'採否を決めるのは企画です。決定内容は入力済みです。「お客様への説明」と「社内メモ」が分かれている点を見てから「決定して仕様に反映」を押してください。',tg:()=>'#df-'+dp().id,enter(){U.dec[dp().id]=demoDec()},done:()=>dp().st!=='open',pt:'決定には、お客様向けの説明と社内メモを分けて書きます。',auto(){decide(dp().id)}},
+ {role:'customer',t:'判断がお客様に返る',d:'お客様の画面に戻りました。自分の発言が仕様のどこに反映されたか、変更前後、採否の理由、引き続き相談する点が見えます。営業の社内メモや他社の原文は表示されません。',pt:'自分の発言が仕様のどこに効いたかが、お客様に戻ります。',tg:()=>'#reflect'}];
 function gEnter(){const st=STEPS[U.guide];S.role=st.role;U.gdone=false;st.enter&&st.enter();save();render();
  requestAnimationFrame(()=>{const el=$(st.tg());if(el)el.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'})})}
 function gCheck(){if(U.guide<0)return;const st=STEPS[U.guide];if(st.done&&st.done()&&!U.gdone){U.gdone=true;if(st.autoNext){U.guide++;gEnter()}else renderGuide()}}
-function gNext(){if(U.guide>=STEPS.length-1){U.guide=-1;U.fin=true;render();return}U.guide++;gEnter()}
+function gNext(){if(U.guide>=STEPS.length-1){U.guide=-1;U.fin=true;render();if(MODE==='self')openSummary();return}U.guide++;gEnter()}
+function gKey(){const st=STEPS[U.guide];if(!st.done||U.gdone)gNext();else st.auto()}
 
 /* ---------- render ---------- */
 function renderRoles(){
+ const ch=$('#aichip');ch.textContent=useG()?'AI：Gemini':'AI：模擬';ch.className='aichip'+(useG()?' on':'');$('#mode').value=MODE;document.body.classList.toggle('pres',MODE==='pres');
  $('#roles').innerHTML='<span class="lab">表示する立場（デモ用）</span>'+Object.entries(ROLES).map(([k,r])=>`<button data-role="${k}" aria-pressed="${S.role===k}">${r.n}<small>${esc(r.who)}</small></button>`).join('');
 }
 function renderGuide(){
@@ -343,7 +476,7 @@ function renderGuide(){
  if(U.guide<0){g.innerHTML=`<div class="gb"><b>${U.fin?'デモはここまでです。':'同じたたき台を、4つの立場で直していくプロトタイプです。'}</b><p>${U.fin?'続けて、好きな立場で別の提案を自由に書いて試せます（例：お客様として「停止の30秒前から見たい」「止まったらスマホに知らせてほしい」）。':'「デモを始める」で、お客様の発言が仕様の差分になり、社内外の異なる意見が残り、企画の判断がお客様に返るまでを約3分で体験できます。AIの応答はブラウザ内で作る模擬で、外部には何も送りません。'}</p></div><div class="gact"><button class="pri" data-g="start">${U.fin?'もう一度デモを見る':'デモを始める'}</button></div>`;return}
  const st=STEPS[U.guide],i=U.guide;const can=!st.done||U.gdone;
  g.innerHTML=`<div class="dots" aria-hidden="true">${STEPS.map((_,k)=>`<i class="${k<i?'ok':k===i?'on':''}"></i>`).join('')}</div>
- <div class="gb"><b>${i+1}/${STEPS.length}　${esc(st.t)}　<span class="rc r-${st.role}">${ROLES[st.role].n}の画面</span></b><p>${esc(st.d)}</p></div>
+ <div class="gb"><b>${i+1}/${STEPS.length}　${esc(st.t)}　<span class="rc r-${st.role}">${ROLES[st.role].n}の画面</span></b><p>${esc(st.d)}</p>${MODE==='self'&&st.pt?`<div class="pt">ここがポイント：${esc(st.pt)}</div>`:''}${MODE==='pres'?'<p class="note">→キー・スペース・PageDown（プレゼンター用リモコン）で進めます</p>':''}</div>
  <div class="gact">${can?`<button class="pri" data-g="next">${i===STEPS.length-1?'デモを終えて自由に試す':U.gdone?'できました。次へ':'次へ'}</button>`:`<button data-g="auto">代わりに操作する</button>`}<button data-g="end">終了</button></div>`;
 }
 function renderSpec(){
@@ -359,7 +492,7 @@ function renderSpec(){
    if(!seeVis(it.vis))return;const cur=textAt(it,S.v),old=base?textAt(it,base):cur;if(cur==null)return;
    const changed=base&&old!==cur;
    h+=`<li class="item${changed?' chg':''}${it.vis==='internal'?' int':''}" id="item-${it.id}"><span class="ino">${numOf(it.id)}</span><div>${changed?dHtml(old,cur):esc(cur)}</div>`;
-   const c=chip(open[it.id])+(it.vis==='internal'?'<span class="chip lock">社内のみ</span>':'')+(changed?`<span class="chip">v0.${base}から${old==null?'追加':'変更'}</span>`:'');
+   const c=chip(open[it.id])+`<button class="chip" data-trace="${it.id}">経緯</button>`+(it.vis==='internal'?'<span class="chip lock">社内のみ</span>':'')+(changed?`<span class="chip">v0.${base}から${old==null?'追加':'変更'}</span>`:'');
    h+=c?`<div class="chips">${c}</div></li>`:'</li>';
   });
   h+='</ol></section>';
@@ -381,10 +514,10 @@ function propCard(p){
  const cms=p.cm.filter(c=>seeVis(c.vis)),sy=synthOf(p),open=p.st==='open';
  let h=`<article class="card prop${open?' o':''}" id="prop-${p.id}"><div class="ph">${roleTag(p.by,p.org)}<b>${esc(whoOf(p))}</b><time>${esc(p.at)}</time>${!cust()?(p.vis==='internal'?'<span class="lockb">社内のみ</span>':p.vis==='shared'?'<span class="tag">全員に公開</span>':`<span class="tag">${esc(p.vis)}と社内に公開</span>`):''}<span class="st ${open?'st-open':p.st==='rejected'||p.st==='hold'?'st-no':'st-done'}">${RES[p.st]}</span></div>`;
  h+=seeRaw(p)?`<blockquote class="raw"><span class="lbl">普段の言葉（原文）</span>${esc(p.raw)}</blockquote>`:'<p class="hid">他のお客様の発言です。原文と社名は表示されず、仕様への翻訳だけが共有されます。</p>';
- h+=aiBlock(p.ai,'AIの翻訳（模擬）');
+ h+=aiBlock(p.ai,`AIの翻訳（${srcLabel(p.src)}）`);
  if(cms.length)h+=`<div class="disc"><span class="lbl">議論</span>${cms.map(c=>`<div class="cm"><div class="ph"><span class="rc r-${c.by}">${ROLES[c.by].n}</span><b>${esc(c.who)}</b><time>${esc(c.at)}</time><span class="tag">AIの分類：${esc(c.tag)}</span>${c.vis==='internal'?'<span class="lockb">社内のみ</span>':''}</div><p>${esc(c.t)}</p></div>`).join('')}</div>`;
  if(sy){const conds=sy.conds.filter(c=>!cust()||c.pub);
-  h+=`<div class="synth" id="synth-${p.id}"><div class="ailbl">AIの整理（模擬）</div>${sy.note?`<p class="note" style="margin:4px 0 0">${esc(sy.note)}</p>`:''}<div class="scenes">${sy.scenes.map(s=>`<div class="scene"><small>利用場面</small><b>${esc(s.l)}</b>${esc(cust()?s.c:s.t)}${cust()?'':`<br><small>出どころ：${esc(s.src)}</small>`}</div>`).join('')}</div>${conds.length?`<h4>実現の条件</h4><ul>${conds.map(c=>`<li>${esc(c.t)}${!c.pub&&!cust()?' <span class="lockb">社内のみ</span>':''}</li>`).join('')}</ul>`:''}${sy.open.length?`<h4>未解決の論点</h4><ul>${sy.open.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}</div>`}
+  h+=`<div class="synth" id="synth-${p.id}"><div class="ailbl">AIの整理（${srcLabel(sy.src||(useG()?'mock':p.demo?'script':'mock'))}）${PEND[p.id]?' <span class="think">Geminiで整理し直しています</span>':''}</div>${U.serr&&!cust()?`<p class="err" style="font-size:13px;margin:4px 0">${esc(U.serr)}</p>`:''}${sy.note?`<p class="note" style="margin:4px 0 0">${esc(sy.note)}</p>`:''}<div class="scenes">${sy.scenes.map(s=>`<div class="scene"><small>利用場面</small><b>${esc(s.l)}</b>${esc(cust()?s.c:s.t)}${cust()?'':`<br><small>出どころ：${esc(s.src)}</small>`}</div>`).join('')}</div>${conds.length?`<h4>実現の条件</h4><ul>${conds.map(c=>`<li>${esc(c.t)}${!c.pub&&!cust()?' <span class="lockb">社内のみ</span>':''}</li>`).join('')}</ul>`:''}${sy.open.length?`<h4>未解決の論点</h4><ul>${sy.open.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}</div>`}
  if(open){const f=U.cm[p.id]||{};
   h+=`<div class="form" id="cf-${p.id}"><label for="cm-${p.id}">${cust()?'補足・質問を書く':'コメントする'}</label><textarea id="cm-${p.id}" data-cm="${p.id}" rows="2" placeholder="${cust()?'普段の言葉でどうぞ':'条件・懸念・別の利用場面など'}">${esc(f.t||'')}</textarea><div class="row">${cust()?'<span class="note">提供側の担当者に共有されます</span>':`<select data-cmv="${p.id}" aria-label="公開範囲"><option value="internal"${(f.vis||'internal')==='internal'?' selected':''}>社内のみ</option><option value="shared"${f.vis==='shared'?' selected':''}>お客様にも公開</option></select>`}<button data-cbtn="${p.id}">コメントする</button></div></div>`;
   if(S.role==='planning')h+=decForm(p);
@@ -405,18 +538,19 @@ function decForm(p){
  <div class="row"><button class="pri" data-dbtn="${p.id}" id="dbtn-${p.id}">決定して仕様に反映</button></div></div>`;
 }
 function renderProps(){
- let h=`<div class="colhead"><h2>変更提案と議論</h2></div>`;
+ let h=`<div class="colhead"><h2>変更提案と議論</h2>${cust()?'':`<div class="tabs"><button data-tab="list" aria-pressed="${U.tab!=='agg'}">提案一覧</button><button data-tab="agg" aria-pressed="${U.tab==='agg'}">集計と整理</button></div>`}</div>`;
+ if(!cust()&&U.tab==='agg'){$('#col-props').innerHTML=h+aggHtml();return}
  if(cust()){const mine=S.props.filter(p=>p.org===ORG);
   if(mine.length)h+=`<section class="card reflect" id="reflect"><h3>あなたの発言のゆくえ</h3>${mine.slice().reverse().map(p=>{const hh=p.dec&&S.hist.find(x=>x.id===p.dec);const n=p.cm.filter(c=>c.vis==='shared').length;
    return`<div style="margin-bottom:10px"><div class="flow"><span class="ok">提出</span><span class="${n||hh?'ok':''}">提供側で検討${n?`（公開コメント${n}件）`:''}</span><span class="${hh?'ok':''}">企画が決定</span></div><blockquote class="raw"><span class="lbl">あなたの言葉</span>${esc(p.raw)}</blockquote>${hh?`<p style="margin:6px 0"><b>結果：${esc(hh.res)}</b>${hh.v?`（仕様案 v0.${hh.v} に反映）`:''}</p>${hh.ch.length?`<span class="lbl">仕様のどこが変わったか</span>${chgList(hh.ch)}`:''}${hh.pub?`<p><span class="lbl">採否の理由</span>${esc(hh.pub)}</p>`:''}${hh.iss&&hh.iss.length?`<span class="lbl">引き続きご相談したい点</span><ul style="margin:0;padding-left:1.1em">${hh.iss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`:'<p class="note">企画が検討しています。開発・営業の確認が進み判断が出ると、ここに結果が返ります。</p>'}</div>`}).join('')}</section>`;
  }
  const ct=U.compose[S.role]||'';
- h+=`<section class="card" id="composer"><h3>${cust()?'チャットで伝える':'変更を提案する'}</h3><textarea id="ctext" rows="3" placeholder="${cust()?'いつもの言葉で。例：停止の30秒前から見たい／止まったらスマホに知らせてほしい':'例：保存期間は設備ごとに変えたい'}">${esc(ct)}</textarea><div class="row">${cust()?'':`<select id="cvis" aria-label="提案の公開範囲"><option value="internal"${U.cvis==='internal'?' selected':''}>社内のみ</option><option value="shared"${U.cvis==='shared'?' selected':''}>お客様にも公開</option></select>`}<button class="pri" id="btn-translate"${U.think?' disabled':''}>AIで仕様の変更案にする</button></div><p class="note" style="margin:6px 0 0">AIの応答は模擬です（ブラウザ内の決まった処理で作成し、外部には送信しません）。提出前に確認・修正できます。</p></section>`;
- if(U.think)h+=`<section class="card"><p class="think">AI（模擬）が、仕様のどこを・なぜ・どう変えるかに翻訳しています</p></section>`;
+ h+=`<section class="card" id="composer"><h3>${cust()?'チャットで伝える':'変更を提案する'}</h3><textarea id="ctext" rows="3" placeholder="${cust()?'いつもの言葉で。例：停止の30秒前から見たい／止まったらスマホに知らせてほしい':'例：保存期間は設備ごとに変えたい'}">${esc(ct)}</textarea><div class="row">${cust()?'':`<select id="cvis" aria-label="提案の公開範囲"><option value="internal"${U.cvis==='internal'?' selected':''}>社内のみ</option><option value="shared"${U.cvis==='shared'?' selected':''}>お客様にも公開</option></select>`}<button class="pri" id="btn-translate"${U.think?' disabled':''}>AIで仕様の変更案にする</button></div><p class="note" style="margin:6px 0 0">${useG()?`AI：Gemini（${esc(AI.model)}）に接続しています。入力内容はGoogleのAPIに送信されます。架空の内容で試してください。`:'AIの応答は模擬です（ブラウザ内の決まった処理で作成し、外部には送信しません）。'}提出前に確認・修正できます。</p></section>${U.err?`<p class="warn">${esc(U.err)}</p>`:''}`;
+ if(U.think)h+=`<section class="card"><p class="think">AI（${useG()?'Gemini':'模擬'}）が、仕様のどこを・なぜ・どう変えるかに翻訳しています</p></section>`;
  const d=U.draft;
  if(d&&d.by===S.role){
   const opts=S.secs.map((s,si)=>s.items.filter(it=>textAt(it,S.v)!=null&&seeVis(it.vis)).map(it=>`<option value="i:${it.id}"${d.op==='replace'&&d.itemId===it.id?' selected':''}>${numOf(it.id)} ${esc(textAt(it,S.v).slice(0,22))}…を変更</option>`).join('')+`<option value="s:${s.id}"${d.op==='add'&&d.secId===s.id?' selected':''}>${si+1}章「${esc(s.t)}」に追加</option>`).join('');
-  h+=`<section class="card" id="draft"><h3>提出前の確認</h3><blockquote class="raw"><span class="lbl">あなたが書いた原文</span>${esc(d.raw)}</blockquote><div class="ai"><div class="ailbl">AIの翻訳案（模擬）— 直してから提出できます</div>
+  h+=`<section class="card" id="draft"><h3>提出前の確認</h3><blockquote class="raw"><span class="lbl">あなたが書いた原文</span>${esc(d.raw)}</blockquote><div class="ai"><div class="ailbl">AIの翻訳案（${srcLabel(d.src)}）— 直してから提出できます</div>
   <div class="form" style="border:0;padding-top:0"><label for="d-target">どこを</label><select id="d-target">${opts}</select>
   <label>どう変える（変更前 → 変更後）</label><div class="op">${dHtml(d.before,d.after)}</div><textarea id="d-after" rows="3" aria-label="変更後の文言">${esc(d.after)}</textarea>
   <label for="d-why">なぜ</label><textarea id="d-why" rows="3">${esc(d.why)}</textarea>
@@ -435,6 +569,63 @@ function renderHist(){
   return`<article class="hist${k===0&&x.v===S.v&&S.v>3?' new':''}" id="hist-${x.id}"><div class="ph"><span class="hv">${x.v?'v0.'+x.v:'—'}</span><time>${esc(x.at)}</time><span class="rc r-planning">企画</span><span class="st ${x.v?'st-done':'st-no'}">${esc(x.res)}</span></div><h3>${esc(x.title)}</h3>${src}${link}${x.ch.length?chgList(x.ch):''}${x.pub?`<p><span class="lbl">理由</span>${esc(x.pub)}</p>`:''}${!cust()&&x.memo?`<div class="memo"><span class="lockb">社内メモ</span> ${esc(x.memo)}</div>`:''}</article>`}).join('');
  $('#col-hist').innerHTML=h;
 }
+
+function aggHtml(){
+ const open=S.props.filter(p=>p.st==='open'),groups={};
+ open.forEach(p=>{const k=p.ai.itemId||('sec-'+p.ai.secId);(groups[k]=groups[k]||[]).push(p)});
+ const orgs=new Set(open.filter(p=>p.org).map(p=>p.org)),rows=Object.entries(groups).sort((a,b)=>b[1].length-a[1].length),max=Math.max(1,...rows.map(r=>r[1].length));
+ let h=`<p class="note" style="margin-top:0">検討中の提案を仕様の項目ごとにまとめ、誰の声か・どんな利用場面か・何が条件か・何が未解決かを並べます。採否は企画が決めます。</p>
+ <div class="kpis"><div class="kpi"><b>${open.length}</b><span>検討中の提案</span></div><div class="kpi"><b>${orgs.size}社</b><span>提案したお客様</span></div><div class="kpi"><b>${S.issues.length}</b><span>未解決の論点</span></div><div class="kpi"><b>${S.hist.filter(x=>x.v&&x.pid).length}</b><span>提案から決まった変更</span></div></div>`;
+ if(!rows.length)return h+'<p class="empty">検討中の提案はありません。</p>';
+ h+=rows.map(([k,ps])=>{
+  const it=k.startsWith('sec-')?null:find(k),label=it?`${numOf(k)} ${textAt(it.it,S.v)}`:`${secNo(k.slice(4))}章「${S.secs[secNo(k.slice(4))-1].t}」に新しい項目`;
+  const src={};ps.forEach(p=>{const n=p.org?`${p.org}（お客様）`:ROLES[p.by].n;src[n]=(src[n]||0)+1;p.cm.filter(c=>c.tag==='別の利用場面').forEach(c=>{const m=ROLES[c.by].n+'経由の声';src[m]=(src[m]||0)+1})});
+  const scenes=[],conds=[],opens=new Set();
+  ps.forEach(p=>{const sy=synthOf(p);(sy?sy.scenes:[{l:'提案者の利用場面',t:p.ai.why,src:p.who}]).forEach(x=>scenes.push(x));if(sy)sy.conds.forEach(c=>conds.push(c));p.ai.unk.forEach(u=>opens.add(u));if(sy)sy.open.forEach(u=>opens.add(u))});
+  const ol=[...opens];
+  return`<article class="card"><div class="ph"><b>${esc(label)}</b><span class="st st-open">${ps.length}件</span></div><div class="bar" style="width:${ps.length/max*100}%"></div>
+  <div class="row">${Object.entries(src).map(([n,c])=>`<span class="chip">${esc(n)} ${c}</span>`).join('')}</div>
+  <div class="scenes"><div><span class="lbl">利用場面</span><ul style="margin:0;padding-left:1.1em">${scenes.map(x=>`<li><b>${esc(x.l)}</b>：${esc(x.t)} <span class="note">（${esc(x.src)}）</span></li>`).join('')}</ul></div>
+  <div><span class="lbl">条件・制約</span>${conds.length?`<ul style="margin:0;padding-left:1.1em">${conds.map(c=>`<li>${esc(c.t)}</li>`).join('')}</ul>`:'<p class="empty" style="margin:0">まだ出ていません</p>'}</div>
+  <div><span class="lbl">未解決の論点</span><ul style="margin:0;padding-left:1.1em">${ol.slice(0,4).map(u=>`<li>${esc(u)}</li>`).join('')}</ul>${ol.length>4?`<span class="note">ほか${ol.length-4}件</span>`:''}</div></div>
+  <div class="row">${ps.map(p=>`<button class="chip p" data-tabgo="prop-${p.id}">${esc(p.who)}の提案を開く</button>`).join('')}</div></article>`}).join('');
+ return h;
+}
+function origin(d){
+ const p=d.pid&&S.props.find(x=>x.id===d.pid);let h='';
+ if(d.pub)h+=`<p><span class="lbl">理由</span>${esc(d.pub)}</p>`;
+ if(!cust()&&d.memo)h+=`<div class="memo"><span class="lockb">社内メモ</span> ${esc(d.memo)}</div>`;
+ if(p&&seeProp(p)){h+=`<p><span class="lbl">もとの発言（${esc(whoOf(p))}）</span>${seeRaw(p)?esc(p.raw):'原文は非公開です。'}</p>`;
+  const cms=p.cm.filter(c=>seeVis(c.vis));if(cms.length)h+=`<span class="lbl">議論</span><ul style="margin:0 0 6px;padding-left:1.1em">${cms.map(c=>`<li>${ROLES[c.by].n}：${esc(c.t)}${c.vis==='internal'?' <span class="lockb">社内のみ</span>':''}</li>`).join('')}</ul>`;
+  h+=`<button class="chip" data-close data-goto="prop-${p.id}">提案を見る</button>`}
+ return h;
+}
+function openTrace(id){
+ const r=find(id);if(!r)return;const it=r.it,ents=[];
+ it.h.forEach((e,k)=>ents.push({v:e.v,b:k?it.h[k-1].t:null,a:e.t,d:S.hist.find(x=>x.v===e.v&&x.ch.some(c=>c.id===id&&c.k!=='keep'))}));
+ S.hist.forEach(x=>x.ch.forEach(c=>{if(c.id===id&&c.k==='keep')ents.push({v:x.v,keep:true,a:c.a,d:x})}));
+ ents.sort((a,b)=>a.v-b.v);
+ const pend=S.props.filter(p=>p.st==='open'&&p.ai.itemId===id&&seeProp(p));
+ let h=`<p style="margin-top:0"><b class="ino">${numOf(id)}</b>　${esc(textAt(it,S.v))}</p><p class="note">この項目が、誰のどんな発言と、どの決定を経て今の文言になったかを古い順に並べています。</p>`;
+ h+=ents.map(x=>`<div class="tr"><div class="ph"><span class="hv">v0.${x.v}</span>${x.d?`<time>${esc(x.d.at)}</time><span class="rc r-planning">企画</span><span class="st st-done">${esc(x.d.res)}</span>`:''}</div><h3>${x.keep?'検討の結果、変更せずに残す':x.b==null?(x.v===1?'たたき台で作成':'新しく追加'):'文言を変更'}${x.d?`：${esc(x.d.title)}`:''}</h3><div>${x.keep?esc(x.a):dHtml(x.b,x.a)}</div>${x.d?origin(x.d):''}</div>`).join('');
+ h+=pend.map(p=>`<div class="tr open"><div class="ph"><span class="st st-open">検討中</span><time>${esc(p.at)}</time></div><h3>${esc(whoOf(p))}からの提案</h3><div>${dHtml(p.ai.before,p.ai.after)}</div>${seeRaw(p)?`<p><span class="lbl">もとの発言</span>${esc(p.raw)}</p>`:''}<button class="chip p" data-close data-goto="prop-${p.id}">提案を見る</button></div>`).join('');
+ $('#trace-h').textContent=`${numOf(id)} の経緯`;$('#trace-b').innerHTML=h;$('#dlg-trace').showModal();
+}
+function openSummary(){
+ const p=dp();let h='';
+ if(p&&p.dec){const d=S.hist.find(x=>x.id===p.dec),sy=synthOf(p);
+  h+=`<div class="tr"><h3>1. お客様の発言が、仕様の差分になった</h3><blockquote class="raw"><span class="lbl">お客様の言葉</span>${esc(p.raw)}</blockquote><div>${dHtml(p.ai.before,p.ai.after)}</div><p class="note">AIは「どこを・なぜ・どう」に翻訳し、お客様が確かめてから提出しました。</p></div>
+  <div class="tr"><h3>2. 社内外の異なる意見が、丸められずに残った</h3>${sy?`<ul style="margin:0;padding-left:1.1em">${sy.scenes.map(x=>`<li><b>${esc(x.l)}</b>：${esc(cust()?x.c:x.t)}</li>`).join('')}${sy.conds.filter(c=>!cust()||c.pub).map(c=>`<li>条件：${esc(c.t)}</li>`).join('')}</ul>`:''}</div>
+  <div class="tr"><h3>3. 企画の判断が、お客様に返った</h3><p><b>${esc(d.res)}</b>（仕様案 v0.${d.v}）</p>${chgList(d.ch)}<p><span class="lbl">お客様への説明</span>${esc(d.pub)}</p></div>`}
+ h+=`<h3 style="font-size:15px">続けて試せること</h3><ul style="padding-left:1.1em"><li>仕様案の各項目にある「経緯」で、その文言がどの発言と決定から来たかをたどる</li><li>企画・営業・開発の画面の「集計と整理」で、検討中の提案を項目・利用場面・条件ごとに見る</li><li>好きな立場で、別の提案を自由に書いてみる（AI設定でGeminiにもつなげます）</li></ul><div class="row"><button class="pri" data-close>閉じて自由に試す</button></div>`;
+ $('#sum-b').innerHTML=h;$('#dlg-sum').showModal();
+}
+function fillAI(){
+ $('#ai-mode').value=AI.mode;$('#ai-key').value=AI.key;$('#ai-rem').checked=AI.remember;$('#ai-g').style.display=AI.mode==='gemini'?'':'none';
+ const ms=AI.models.length?AI.models:[AI.model];if(!ms.includes(AI.model))ms.unshift(AI.model);
+ $('#ai-model').innerHTML=ms.map(m=>`<option${m===AI.model?' selected':''}>${esc(m)}</option>`).join('');
+}
+const aiSt=(t,c)=>{const e=$('#ai-st');e.textContent=t;e.className=c||'note'};
 function render(){
  renderRoles();renderGuide();renderSpec();renderProps();renderHist();
  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
@@ -444,6 +635,14 @@ function render(){
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,[data-goto]');if(!b)return;const ds=b.dataset;
+ if(ds.close!==undefined){const dl=b.closest('dialog');dl&&dl.close();if(!ds.goto)return}
+ if(ds.trace){openTrace(ds.trace);return}
+ if(ds.tab){U.tab=ds.tab;renderProps();return}
+ if(ds.tabgo){U.tab='list';renderProps();go(ds.tabgo);return}
+ if(b.id==='btn-ai'){fillAI();aiSt('');$('#dlg-ai').showModal();return}
+ if(b.id==='ai-clear'){AI.key='';AI.mode='mock';saveAI();fillAI();renderRoles();renderProps();aiSt('キーを消しました。模擬に戻しました。');return}
+ if(b.id==='ai-list'){if(!AI.key){aiSt('先にAPIキーを入れてください','err');return}aiSt('取得しています…');listModels().then(ms=>{if(!ms.length)throw new Error('使えるモデルが見つかりませんでした');AI.models=ms;if(!ms.includes(AI.model))AI.model=ms[0];saveAI();fillAI();aiSt(`${ms.length}件のモデルを取得しました。「${AI.model}」を選んでいます。`,'ok')}).catch(er=>aiSt(netMsg(er),'err'));return}
+ if(b.id==='ai-test'){if(!AI.key){aiSt('先にAPIキーを入れてください','err');return}aiSt('接続しています…');gemini('「接続できました」とだけ日本語で返してください。').then(t=>aiSt(`接続できました（${AI.model}）：${t.trim().slice(0,30)}`,'ok')).catch(er=>aiSt(netMsg(er),'err'));return}
  if(ds.role){S.role=ds.role;U.cmp=null;save();render();return}
  if(b.id==='btn-demo'||ds.g==='start'){S=seed();U=freshU();U.guide=0;gEnter();return}
  if(b.id==='btn-reset'){S=seed();U=freshU();save();render();return}
@@ -461,6 +660,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{
  const t=e.target,ds=t.dataset;
  if(t.id==='ctext')U.compose[S.role]=t.value;
+ else if(t.id==='ai-key'){AI.key=t.value.trim();saveAI();renderRoles()}
  else if(t.id==='d-after'&&U.draft)U.draft.after=t.value;
  else if(t.id==='d-why'&&U.draft)U.draft.why=t.value;
  else if(t.id==='d-unk'&&U.draft)U.draft.unk=t.value.split('\n');
@@ -479,6 +679,14 @@ document.addEventListener('change',e=>{
  else if(t.id==='d-target'&&U.draft){const d=U.draft,[k,id]=t.value.split(':');
   if(k==='i'){d.op='replace';d.itemId=id;d.secId=find(id).s.id;d.before=textAt(find(id).it,S.v)}else{d.op='add';d.itemId=null;d.secId=id;d.before=null}render()}
  else if(t.id==='d-after'&&U.draft)render();
+ else if(t.id==='mode'){MODE=t.value;try{localStorage.setItem('minna-spec-mode',MODE)}catch(er){}renderRoles();renderGuide()}
+ else if(t.id==='ai-mode'){AI.mode=t.value;saveAI();fillAI();renderRoles();renderProps()}
+ else if(t.id==='ai-rem'){AI.remember=t.checked;saveAI()}
+ else if(t.id==='ai-model'){AI.model=t.value;saveAI();renderProps()}
+});
+document.addEventListener('keydown',e=>{
+ if(MODE!=='pres'||U.guide<0||document.querySelector('dialog[open]')||e.target.closest('textarea,input,select'))return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();gKey()}
 });
 render();
 }
