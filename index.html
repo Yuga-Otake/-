@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>みんなでつくる仕様書</title>
+<meta name="claude:search" content="B2Bの商品企画で、お客様・営業・企画・開発が同じ仕様のたたき台に変更を提案し、何が変わったかを追える日本語のWebプロトタイプ。普段の言葉をAI（模擬）が仕様の差分に翻訳し、企画が採否を決め、その結果がお客様に返る。仕様案・提案と議論・決定履歴の3列に赤入れの差分が並ぶ。題材は設備停止時の映像とPLCデータの振り返り機能で、すべて架空。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Schibsted+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: one shared working draft, calm and exact
+   IDEA the redlined spec sheet on a planning office table that everyone marks up, with a decision ledger beside it
+   PICTURE the live spec with redline diffs, the proposal cards, and the decision history side by side
+   COLOUR stone ground, white sheets, black ink, brick for deletions, teal for insertions, one quiet hue per role
+   TYPE Schibsted Grotesk for numbers and Latin + BIZ UDPGothic for Japanese
+   LAYOUT laptop: header, guide strip, three scrolling columns; 720px and phone: stacked with section links, guide docked */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211f1c);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5c574f,#aaa399);--line:light-dark(#d3cec6,#3a3631);--soft:light-dark(#f4f2ee,#1b1917);--brick:light-dark(#c8371e,#f07158);--del:light-dark(#f8dbd3,#4a2219);--ins:light-dark(#0a6656,#74d6c2);--insbg:light-dark(#d3ede6,#15322c);--cust:light-dark(#1d5fb0,#8cb9f2);--sales:light-dark(#8a5704,#e6ad55);--dev:light-dark(#5b4a9e,#b9abf2);--hl:light-dark(#f2b705,#e0b020)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Schibsted Grotesk","BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px;border-radius:6px;border:1px solid var(--line);background:var(--panel);padding:6px 14px}
+button:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.pri:hover{background:color-mix(in srgb,var(--ink) 85%,var(--brick))}
+textarea,select{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+textarea{resize:vertical;line-height:1.55}
+header.top{background:var(--ink);color:var(--bg);padding:10px max(16px,2vw);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.brand h1{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;font-size:13px;opacity:.75}
+.roles{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.roles .lab{font-size:13px;opacity:.75;margin-right:2px}
+.roles button{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent);display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;padding:5px 12px}
+.roles button small{font-size:12px;opacity:.8;font-weight:400}
+.roles button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}
+.tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tools button{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+.tools .pri{background:var(--brick);border-color:var(--brick);color:#fff}
+#guide{background:var(--panel);border-bottom:1px solid var(--line);padding:10px max(16px,2vw);display:flex;gap:14px 20px;align-items:center;flex-wrap:wrap}
+#guide .gb{flex:1 1 380px}
+#guide b{font-size:16px}
+#guide p{margin:2px 0 0;color:var(--mute);max-width:80ch}
+.dots{display:flex;gap:4px}
+.dots i{width:18px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--brick)}
+.dots i.ok{background:var(--ink)}
+.gact{display:flex;gap:6px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1.3fr) minmax(0,.9fr);grid-template-areas:"s p h";min-height:0}
+.col{overflow:auto;padding:16px max(14px,1.4vw) 40px;border-right:1px solid var(--line)}
+#col-spec{grid-area:s;background:var(--panel)}
+#col-props{grid-area:p}
+#col-hist{grid-area:h;border-right:0}
+.colhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.colhead h2{margin:0;font-size:20px;letter-spacing:-.01em}
+.ver{font-family:"Schibsted Grotesk",sans-serif;color:var(--brick)}
+.colhead .r{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.colhead select{width:auto;font-size:14px;padding:4px 6px}
+.banner{font-size:13px;padding:8px 10px;border-radius:6px;margin-bottom:12px;border:1px solid var(--line);background:var(--soft)}
+.banner.c{border-color:var(--cust);background:color-mix(in srgb,var(--cust) 9%,var(--panel))}
+.sec{margin:0 0 14px}
+.sec h3{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--ink);padding-bottom:3px}
+.sec h3 .no{font-family:"Schibsted Grotesk",sans-serif}
+.sec ol{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:4px 6px;padding:7px 4px;border-bottom:1px dotted var(--line);border-radius:4px}
+.ino{font-family:"Schibsted Grotesk",sans-serif;color:var(--mute);font-weight:700;white-space:nowrap}
+.item.chg{background:color-mix(in srgb,var(--insbg) 45%,transparent)}
+.item.int{background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--line) 40%,transparent) 8px 9px)}
+.chips{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;background:var(--panel);min-height:24px;line-height:20px}
+button.chip{cursor:pointer}
+.chip.p{border-color:var(--brick);color:var(--brick);font-weight:700}
+.chip.lock{border-style:dashed}
+del{background:var(--del);color:var(--brick);text-decoration:line-through;text-decoration-thickness:2px}
+ins{background:var(--insbg);color:var(--ins);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.issues ul{margin:6px 0 0;padding-left:1.2em}
+.issues li{margin:3px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row select{width:auto}
+.rc{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:4px;padding:1px 7px;white-space:nowrap}
+.r-customer{background:var(--cust)}.r-sales{background:var(--sales)}.r-planning{background:var(--ink);color:var(--bg)}.r-dev{background:var(--dev)}
+:root[data-theme=dark] .r-customer,:root[data-theme=dark] .r-sales,:root[data-theme=dark] .r-dev{color:#141210}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .r-customer,:root:not([data-theme=light]) .r-sales,:root:not([data-theme=light]) .r-dev{color:#141210}}
+.r-other{background:var(--mute)}
+.ph{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.ph time{color:var(--mute);font-size:13px;font-family:"Schibsted Grotesk",sans-serif}
+.st{margin-left:auto;font-size:12px;font-weight:700;border-radius:4px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.st-open{color:var(--brick)}.st-done{color:var(--ins)}.st-no{color:var(--mute)}
+.prop{border-left:4px solid var(--line)}
+.prop.o{border-left-color:var(--brick)}
+blockquote.raw{margin:10px 0;padding:8px 12px;background:var(--soft);border-radius:6px;font-size:15px}
+.lbl{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:2px}
+.hid{font-size:13px;color:var(--mute);margin:8px 0;padding:6px 10px;border:1px dashed var(--line);border-radius:6px}
+.ai{border:1px dashed var(--mute);border-radius:6px;padding:8px 12px;margin:8px 0}
+.ai dl{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 10px;margin:6px 0 0}
+.ai dt{font-size:13px;font-weight:700;color:var(--mute)}
+.ai dd{margin:0}
+.ai ul{margin:0;padding-left:1.1em}
+.ailbl{font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center}
+.ailbl::before{content:"AI";font-family:"Schibsted Grotesk",sans-serif;border:1px solid var(--ink);border-radius:3px;padding:0 4px;font-size:11px}
+.disc{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.cm{padding:6px 0;border-bottom:1px dotted var(--line)}
+.cm p{margin:3px 0 0}
+.tag{font-size:12px;border:1px dashed var(--mute);border-radius:4px;padding:0 6px;color:var(--mute)}
+.lockb{font-size:12px;border:1px dashed var(--brick);color:var(--brick);border-radius:4px;padding:0 6px;white-space:nowrap}
+.synth{background:color-mix(in srgb,var(--soft) 70%,var(--panel));border:1px solid var(--line);border-radius:6px;padding:10px 12px;margin-top:10px}
+.scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:8px;margin:8px 0}
+.scene{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.scene b{display:block}
+.scene small{color:var(--mute);font-size:12px}
+.synth h4{margin:8px 0 2px;font-size:13px}
+.synth ul{margin:0;padding-left:1.1em}
+.form{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.form label{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}
+.op{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;background:var(--soft)}
+.op .row{margin:0 0 6px}
+.dec{margin-top:10px;background:var(--soft);border-radius:6px;padding:10px 12px}
+.chg-list{margin:6px 0;padding:0;list-style:none}
+.chg-list li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:6px;padding:4px 0;border-bottom:1px dotted var(--line)}
+.chg-list .k{font-size:12px;color:var(--mute);display:block}
+.hist{border-left:2px solid var(--ink);padding:0 0 14px 14px;position:relative;margin-left:6px}
+.hist::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.hist.new::before{background:var(--brick);border-color:var(--brick)}
+.hist .hv{font-family:"Schibsted Grotesk",sans-serif;font-weight:700}
+.hist h3{margin:2px 0 4px;font-size:15px}
+.hist p{margin:4px 0}
+.memo{font-size:13px;border:1px dashed var(--brick);border-radius:6px;padding:4px 8px;margin-top:6px}
+.reflect{border:2px solid var(--cust);background:color-mix(in srgb,var(--cust) 6%,var(--panel))}
+.flow{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0 10px;font-size:13px}
+.flow span{padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.flow span.ok{background:var(--cust);color:#fff;border-color:var(--cust)}
+.think{color:var(--mute);font-size:14px}
+.think::after{content:"…";animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.hl{outline:3px solid var(--hl);outline-offset:3px;animation:pulse 1.6s ease-out 2}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hl) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+@media(prefers-reduced-motion:reduce){.hl,.think::after{animation:none}}
+.jump{display:none}
+.empty{color:var(--mute);font-size:14px}
+@media(max-width:1180px) and (min-width:861px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"s p" "h p"}#col-hist{border-top:1px solid var(--line);border-right:1px solid var(--line)}}
+@media(max-width:860px){body{display:block;height:auto;padding-bottom:150px}main{display:block}.col{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.jump{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--line);overflow-x:auto}.jump a{flex:none;color:var(--ink);font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none}#guide{position:fixed;bottom:0;left:0;right:0;z-index:10;border-top:2px solid var(--ink);max-height:48vh;overflow:auto;box-shadow:0 -4px 12px rgb(0 0 0/.12)}.tools{margin-left:0}html{scroll-padding-top:56px}}
+@media(max-width:520px){.ai dl{grid-template-columns:minmax(0,1fr)}.ai dt{margin-top:4px}.roles button{padding:4px 9px}.brand h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>みんなでつくる仕様書</h1><p>停止ふりかえり機能（仮称）／登場する会社・人物・データはすべて架空</p></div>
+  <div class="roles" id="roles" aria-label="表示する役割（デモ用の切り替え）"></div>
+  <div class="tools"><button id="btn-demo" class="pri">デモを始める</button><button id="btn-reset">初期状態に戻す</button></div>
+</header>
+<div id="guide" aria-live="polite"></div>
+<main>
+  <nav class="jump" aria-label="列へ移動"><a href="#col-spec">仕様案</a><a href="#col-props">変更提案と議論</a><a href="#col-hist">決定履歴</a></nav>
+  <section class="col" id="col-spec" aria-label="仕様案"></section>
+  <section class="col" id="col-props" aria-label="変更提案と議論"></section>
+  <section class="col" id="col-hist" aria-label="決定履歴"></section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROLES={customer:{n:'お客様',who:'A社 保全課 山田'},sales:{n:'営業',who:'営業 佐藤'},planning:{n:'企画',who:'企画 鈴木'},dev:{n:'開発',who:'開発 高橋'}};
+const ORG='A社';
+const RES={adopted:'採用',partial:'一部採用',rejected:'見送り',hold:'保留',open:'検討中'};
+const KEY='minna-spec-proto-v1';
+const now=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const seed=()=>({v:3,role:'customer',n:10,
+ secs:[
+  {id:'s1',t:'目的',items:[{id:'i11',vis:'shared',h:[{v:1,t:'設備が止まったときに、映像とPLCデータを並べて、何が起きてどう復旧したかを振り返れるようにする。'}]}]},
+  {id:'s2',t:'振り返りの起点',items:[
+   {id:'i21',vis:'shared',h:[{v:1,t:'停止イベント一覧から振り返る停止を選ぶ。'},{v:2,t:'停止イベント一覧（設備・時刻・停止コード）から振り返る停止を選ぶ。'}]},
+   {id:'i22',vis:'shared',h:[{v:1,t:'停止の10秒前から映像を再生する。'}]}]},
+  {id:'s3',t:'表示',items:[
+   {id:'i31',vis:'shared',h:[{v:1,t:'映像とPLCデータ（主要タグ5点）を同じ時間軸で並べて表示する。'}]},
+   {id:'i32',vis:'shared',h:[{v:1,t:'再生速度は0.5〜2倍で切り替えられる。'},{v:3,t:'再生速度は0.5〜4倍で切り替えられる。'}]},
+   {id:'i33',vis:'internal',h:[{v:1,t:'主要タグ5点は、A社・B社とも同じ既定値で工数を見積もり済み。'}]}]},
+  {id:'s4',t:'保存と共有',items:[
+   {id:'i41',vis:'shared',h:[{v:1,t:'停止の前後5分の映像を90日間保存する。'}]},
+   {id:'i42',vis:'shared',h:[{v:1,t:'振り返りにコメントを付けて社内で共有できる。'}]}]},
+  {id:'s5',t:'今回の対象外',items:[{id:'i51',vis:'shared',h:[{v:1,t:'複数カメラの同時再生。'}]}]}],
+ issues:[{id:'q1',vis:'shared',t:'停止コードの表記を設備メーカーごとにどう揃えるか',from:'v0.2'},{id:'q2',vis:'internal',t:'90日保存のストレージ費用（1台あたり約1.2TBの見込み）',from:'開発'}],
+ props:[
+  {id:'pB',by:'customer',org:'B社',who:'B社 品質管理',at:'12/05 14:20',vis:'shared',raw:'早送りが2倍までだと、夜間に止まった分をまとめて見返すのに時間がかかりすぎます。4倍くらいまで欲しいです。',
+   ai:{op:'replace',itemId:'i32',secId:'s3',before:'再生速度は0.5〜2倍で切り替えられる。',after:'再生速度は0.5〜4倍で切り替えられる。',why:'夜間に起きた複数の停止をまとめて見返すとき、2倍では時間がかかりすぎる。',unk:['4倍でも映像とPLCデータの表示が追いつくか']},
+   cm:[{by:'dev',who:'開発 高橋',at:'12/06 09:10',vis:'shared',t:'4倍まではPLCデータを間引いて表示すれば対応できます。',tag:'条件'}],st:'adopted',dec:'d3'},
+  {id:'pD',by:'dev',org:'',who:'開発 高橋',at:'12/09 17:40',vis:'internal',raw:'90日保存だと1台あたり約1.2TBになる見込み。保存期間を設備ごとに設定できるようにしたい。',
+   ai:{op:'replace',itemId:'i41',secId:'s4',before:'停止の前後5分の映像を90日間保存する。',after:'停止の前後5分の映像を保存する。保存期間は設備ごとに30〜90日で設定できる。',why:'ストレージ費用を抑えるため（1台あたり約1.2TBの見込み）。',unk:['お客様ごとに必要な保存期間','監査などで長期保存が必要な現場があるか']},
+   cm:[],st:'open'}],
+ hist:[
+  {id:'d1',v:1,at:'12/01',title:'たたき台を公開',res:'公開',ch:[],pub:'停止ふりかえり機能の最初のたたき台です。変更の提案をお待ちしています。',memo:''},
+  {id:'d2',v:2,at:'12/03',title:'停止イベント一覧の表示項目を追加',res:'採用',ch:[{no:'2.1',k:'mod',b:'停止イベント一覧から振り返る停止を選ぶ。',a:'停止イベント一覧（設備・時刻・停止コード）から振り返る停止を選ぶ。'}],pub:'停止を選ぶ手がかりとして、設備・時刻・停止コードを一覧に出します。',memo:'開発レビューでの指摘による。'},
+  {id:'d3',v:3,at:'12/08',title:'再生速度の上限を4倍に',res:'採用',pid:'pB',ch:[{no:'3.2',k:'mod',b:'再生速度は0.5〜2倍で切り替えられる。',a:'再生速度は0.5〜4倍で切り替えられる。'}],pub:'夜間の停止をまとめて見返す場面があるため、上限を4倍に広げます。',memo:'B社 品質管理からの要望。PLCデータは間引き表示で対応。'}]});
+const freshU=()=>({compose:{},cvis:'internal',think:false,draft:null,cm:{},dec:{},cmp:null,guide:-1,gdone:false,fin:false});
+let S,U=freshU();
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.secs)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- visibility (demo switch; real product would enforce this on the server) ---------- */
+const cust=()=>S.role==='customer';
+const seeProp=p=>!cust()||p.org===ORG||p.vis==='shared';
+const seeRaw=p=>!cust()||p.org===ORG;
+const seeVis=v=>!cust()||v==='shared';
+const roleTag=(by,org)=>cust()&&by==='customer'&&org!==ORG?'<span class="rc r-other">他のお客様</span>':`<span class="rc r-${by}">${ROLES[by].n}</span>`;
+const whoOf=p=>cust()&&p.org&&p.org!==ORG?'（社名・原文は非公開）':p.who;
+
+/* ---------- spec helpers ---------- */
+const textAt=(it,v)=>{let t=null;for(const e of it.h)if(e.v<=v)t=e.t;return t};
+const find=id=>{for(const s of S.secs){const i=s.items.findIndex(x=>x.id===id);if(i>=0)return{s,it:s.items[i],i}}return null};
+const numOf=id=>{for(let si=0;si<S.secs.length;si++){let k=0;for(const it of S.secs[si].items){if(textAt(it,S.v)==null)continue;k++;if(it.id===id)return`${si+1}.${k}`}}return'?'};
+const secNo=id=>S.secs.findIndex(s=>s.id===id)+1;
+const diff=(a,b)=>{const A=[...a],B=[...b],n=A.length,m=B.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const r=[];const push=(k,c)=>{const l=r[r.length-1];if(l&&l.k===k)l.t+=c;else r.push({k,t:c})};let i=0,j=0;
+ while(i<n&&j<m){if(A[i]===B[j]){push('=',A[i]);i++;j++}else if(L[i+1][j]>=L[i][j+1])push('-',A[i++]);else push('+',B[j++])}
+ while(i<n)push('-',A[i++]);while(j<m)push('+',B[j++]);
+ if(L[0][0]<Math.min(n,m)*.45)return[{k:'-',t:a},{k:'+',t:b}];
+ const out=[];let d='',s='';const fl=()=>{if(d)out.push({k:'-',t:d});if(s)out.push({k:'+',t:s});d=s=''};
+ r.forEach((x,ix)=>{if(x.k==='='){if((d||s)&&ix<r.length-1&&[...x.t].length<=3){d+=x.t;s+=x.t}else{fl();out.push(x)}}else if(x.k==='-')d+=x.t;else s+=x.t});fl();return out};
+const dHtml=(a,b)=>a==null?`<ins>${esc(b)}</ins>`:b==null?`<del>${esc(a)}</del>`:a===b?esc(a):diff(a,b).map(x=>x.k==='='?esc(x.t):x.k==='-'?`<del>${esc(x.t)}</del>`:`<ins>${esc(x.t)}</ins>`).join('');
+
+/* ---------- AI (simulated in the browser; nothing is sent anywhere) ---------- */
+const DEMO={raw:'停止前の映像も悪くないけど、本当に見たいのは誰が復旧操作した瞬間なんです。夜勤明けにどうやって直したのか、毎回聞き回っているので。',
+ dev:'操作履歴と映像の時刻を対応づけられる設備なら可能です。PLCの操作ログに時刻が残る機種が前提で、古い設備は時刻ずれの補正が要ります。',
+ sales:'B社の包装ラインでは、停止直前に何が起きたかを見るのが主目的です。停止前の映像はなくさないでほしいと言われています。'};
+const RULES=[['i32',/速度|倍速|早送|スロー|\d倍/],['i41',/保存|期間|容量|消え/],['i51',/カメラ|複数台|アングル/],['i31',/PLC|タグ|グラフ|データ|信号|波形/],['i21',/一覧|探|検索|選|絞/],['i42',/共有|コメント|報告|エクスポート|Excel|PDF|印刷|書き出/],['i22',/再生|映像|秒前|秒後|巻き戻|頭出|動画/]];
+const EXTRA={i22:'停止直前の映像は引き続き必要か',i41:'保存量が増える場合の費用の考え方',i32:'高速再生でもPLCデータの表示が追いつくか',i51:'カメラの台数と設置位置',i31:'追加したいタグ（信号）の名前と数',i21:'どの条件で絞り込みたいか',i42:'共有したい相手（社内・協力会社など）',s4:'知らせる相手と手段（メール・スマホ通知など）',s3:'仕様のどの章に入れるのが適切か'};
+const tagOf=t=>/なら|条件|前提|限り|場合のみ/.test(t)?'条件':/できない|難しい|無理/.test(t)?'制約':/別の|他の|現場|ラインでは|場面/.test(t)?'別の利用場面':/費用|工数|コスト|見積/.test(t)?'コスト':/[?？]|どう|ですか/.test(t)?'質問':'意見';
+function mockAI(t){
+ if(/復旧/.test(t)&&/誰/.test(t)&&!S.props.some(p=>p.demo))return{demo:true,raw:t,op:'replace',itemId:'i22',secId:'s2',before:textAt(find('i22').it,S.v),
+  after:'停止時刻から探すのではなく、復旧操作の履歴（誰が・いつ操作したか）から該当時刻の映像に飛べるようにする。',
+  why:'見たいのは停止の原因より、誰がどの操作で復旧させたか。夜勤明けに復旧方法を毎回聞き回っている（原文より）。今の仕様は停止時刻が起点なので、復旧の瞬間は早送りで探すしかない。',
+  unk:['「復旧操作」に含める操作の範囲（リセット、運転再開、段取り替えなど）','操作した人をどう特定するか（操作盤のログイン、IDカードなど）','停止直前の映像はなくなってもよいか、両方必要か','復旧が停止から5分以上あとだと、映像の保存範囲（4.1）から外れる']};
+ let target=null,add=null;
+ if(/通知|アラート|メール|スマホ|知らせ/.test(t))add='s4';else for(const[id,re]of RULES)if(re.test(t)&&find(id)&&textAt(find(id).it,S.v)!=null){target=id;break}
+ if(!target&&!add)add='s3';
+ const sent=t.split(/[。！!？?\n]/).map(x=>x.trim()).filter(Boolean);
+ const core=(sent.find(x=>/たい|ほしい|欲しい|必要|困|できない|わからない|分からない/.test(x))||sent[0]||t).replace(/^(あと|それと|あの|えっと|正直)[、,]?\s*/,'');
+ const m=t.match(/([^。！？\n]*?)(ので|から|ため|せいで)/);
+ const unk=[];if(!m)unk.push('なぜ必要か（どんな場面で困っているか）');
+ unk.push(EXTRA[target||add],'対象となる設備・ライン');
+ const why=m?(m[1]+m[2]).replace(/^[、\s]+/,'')+'。':'（原文に理由の記載はありません）';
+ if(add)return{raw:t,op:'add',itemId:null,secId:add,before:null,after:`「${core}」に対応する。`,why,unk};
+ const before=textAt(find(target).it,S.v);let after=before;
+ for(const n of t.matchAll(/(\d+(?:\.\d+)?)\s*(秒|分|日|倍|点|台|か月|ヶ月)/g)){const re=new RegExp('\\d+(?:\\.\\d+)?'+n[2]);if(re.test(after))after=after.replace(re,n[1]+n[2])}
+ if(after===before)after=before.replace(/。$/,'')+`。あわせて「${core}」に対応する。`;
+ return{raw:t,op:'replace',itemId:target,secId:find(target).s.id,before,after,why,unk};
+}
+const demoSynth={note:'2つの声は目的が違うため、一つの要望にはまとめていません。',
+ scenes:[{l:'復旧のふりかえり',src:'A社 保全課（提案の原文）',t:'誰がどの操作で復旧させたかを確かめ、手順を引き継ぎたい。',c:'誰がどの操作で復旧させたかを確かめ、手順を引き継ぎたい。'},
+  {l:'停止原因の確認',src:'営業経由・B社 包装ライン',t:'停止直前に何が起きたかを見たい。停止前の映像は必須。',c:'停止直前に何が起きたかを見たい。停止前の映像は必須（別の現場の声）。'}],
+ conds:[{t:'操作履歴に時刻が残り、映像の時刻と対応づけられる設備に限る（開発）',pub:true},{t:'古い設備は時刻ずれの補正が必要（開発）',pub:true}],
+ open:['操作履歴が取れない設備で、復旧の瞬間をどう探すか','2つの入口を同じ画面に並べるか、切り替えるか','操作した人をどう特定するか','復旧が停止から5分以上あとの場合の映像の保存範囲（4.1）']};
+function synthOf(p){
+ if(!p.cm.length)return null;
+ if(p.demo&&p.cm.some(c=>c.by==='dev')&&p.cm.some(c=>c.by==='sales'))return demoSynth;
+ const scenes=[{l:'提案者の利用場面',src:p.who,t:p.ai.why,c:p.ai.why}];
+ p.cm.filter(c=>c.tag==='別の利用場面').forEach(c=>scenes.push({l:'別の利用場面',src:c.who,t:c.t,c:c.vis==='shared'?c.t:'別の現場から、異なる使い方の声があります（詳細は非公開）。'}));
+ return{note:scenes.length>1?'利用場面が異なる声は、一つにまとめずに並べています。':'',scenes,
+  conds:p.cm.filter(c=>['条件','制約','コスト'].includes(c.tag)).map(c=>({t:c.t+`（${ROLES[c.by].n}）`,pub:c.vis==='shared'})),
+  open:[...p.ai.unk,...p.cm.filter(c=>c.tag==='質問').map(c=>c.t)]};
+}
+
+/* ---------- actions ---------- */
+function translate(){
+ if(U.think)return;const t=(U.compose[S.role]||'').trim();
+ if(!t){const el=$('#ctext');if(el){el.focus();el.placeholder='まず、ここに普段の言葉で書いてください'}return}
+ U.think=true;U.draft=null;render();
+ setTimeout(()=>{U.think=false;U.draft=Object.assign(mockAI(t),{by:S.role,vis:S.role==='customer'?ORG:U.cvis});render();gCheck();const d=$('#draft');d&&d.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})},900);
+}
+function submitDraft(){
+ const d=U.draft;if(!d)return;
+ const p={id:'p'+(++S.n),by:d.by,org:d.by==='customer'?ORG:'',who:ROLES[d.by].who,at:now(),raw:d.raw,vis:d.vis,demo:!!d.demo,
+  ai:{op:d.op,itemId:d.itemId,secId:d.secId,before:d.before,after:d.after.trim(),why:d.why.trim(),unk:d.unk.filter(Boolean)},cm:[],st:'open'};
+ S.props.push(p);U.draft=null;U.compose[d.by]='';save();render();gCheck();go('prop-'+p.id);
+}
+function addComment(id){
+ const f=U.cm[id]||{};const t=(f.t||'').trim();if(!t){const el=document.querySelector(`[data-cm="${id}"]`);el&&el.focus();return}
+ const p=S.props.find(x=>x.id===id);
+ p.cm.push({by:S.role,who:ROLES[S.role].who,at:now(),vis:cust()?'shared':(f.vis||'internal'),t,tag:tagOf(t)});
+ delete U.cm[id];save();render();gCheck();
+}
+const defDec=p=>({res:'adopted',title:p.ai.op==='add'?`${secNo(p.ai.secId)}章に項目を追加`:`${numOf(p.ai.itemId)} を変更`,
+ ops:[{kind:p.ai.op,itemId:p.ai.itemId,secId:p.ai.secId,text:p.ai.after}],iss:'',pub:'',memo:''});
+const demoDec=()=>({res:'partial',title:'復旧操作の履歴から映像に飛べる入口を追加',
+ ops:[{kind:'keep',itemId:'i22',secId:'s2',text:''},{kind:'add',itemId:'i22',secId:'s2',text:'操作履歴が取れる設備では、復旧操作の履歴（操作した人・時刻）から該当時刻の映像に飛べる入口も用意する。操作履歴と映像の時刻を対応づけられることを条件とする。'}],
+ iss:'操作した人をどう特定するか（操作盤のログイン、IDカードなど）\n復旧が停止から5分以上あとの場合の映像の保存範囲（4.1）\n操作履歴が取れない設備で、復旧の瞬間をどう探すか',
+ pub:'停止直前の映像が必要な現場もあるため、停止時刻からの再生（2.2）は残します。そのうえで、ご要望の「誰が復旧操作したか」を確かめられるよう、操作履歴が取れる設備では履歴から映像に飛べる入口を追加します。操作した人の特定方法と映像の保存範囲は、引き続きご相談させてください。',
+ memo:'B社案件（停止前映像が主目的）と両立させるため、置き換えではなく追加にした。時刻ずれ補正の工数は開発が12/18までに見積もる。'});
+function decide(id){
+ const p=S.props.find(x=>x.id===id),f=U.dec[id]||defDec(p);
+ const adopt=f.res==='adopted'||f.res==='partial',ch=[];
+ if(adopt){
+  const v=S.v+1;
+  for(const op of f.ops){
+   const txt=(op.text||'').trim();
+   if(op.kind==='keep'){const r=find(op.itemId);if(r)ch.push({id:op.itemId,k:'keep',b:textAt(r.it,S.v),a:textAt(r.it,S.v)});continue}
+   if(!txt)continue;
+   if(op.kind==='replace'){const r=find(op.itemId);if(!r)continue;const b=textAt(r.it,S.v);if(b===txt)continue;r.it.h.push({v,t:txt});ch.push({id:op.itemId,k:'mod',b,a:txt})}
+   else{const ni={id:'n'+(++S.n),vis:'shared',h:[{v,t:txt}]};const r=op.itemId&&find(op.itemId);
+    if(r)r.s.items.splice(r.i+1,0,ni);else(S.secs.find(s=>s.id===op.secId)||S.secs[S.secs.length-1]).items.push(ni);ch.push({id:ni.id,k:'add',b:null,a:txt})}
+  }
+  S.v=v;
+ }
+ ch.forEach(c=>c.no=numOf(c.id));
+ const iss=(f.iss||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ iss.forEach(t=>S.issues.push({id:'q'+(++S.n),vis:'shared',t,from:adopt?'v0.'+S.v:'検討中'}));
+ const h={id:'d'+(++S.n),v:adopt?S.v:null,at:now(),title:f.title||'変更提案への判断',res:RES[f.res],pid:id,ch,pub:f.pub.trim(),memo:f.memo.trim(),iss};
+ S.hist.push(h);p.st=f.res;p.dec=h.id;delete U.dec[id];U.cmp=null;save();render();gCheck();
+}
+function go(id){requestAnimationFrame(()=>{const el=document.getElementById(id);if(el)el.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'})})}
+
+/* ---------- guided demo ---------- */
+const dp=()=>S.props.find(p=>p.demo);
+const STEPS=[
+ {role:'customer',t:'いまの仕様案',d:'題材は「設備が止まったときの映像とPLCデータの振り返り」。左の仕様案 2.2 に「停止の10秒前から映像を再生する」とあります。いまはお客様（A社 山田さん）の画面です。',tg:()=>'#item-i22'},
+ {role:'customer',t:'お客様が普段の言葉で書く',d:'お客様→営業→企画→開発の伝言の代わりに、お客様が同じたたき台に直接書き込みます。入力済みの文のまま「AIで仕様の変更案にする」を押してください。',tg:()=>'#btn-translate',enter(){if(!dp()&&!U.draft)U.compose.customer=DEMO.raw},done:()=>!!(U.draft&&U.draft.demo)||!!dp(),auto:translate,autoNext:true},
+ {role:'customer',t:'AIが「どこを・なぜ・どう変えるか」に翻訳',d:'AIは議事録をとるのではなく、仕様の差分を作ります。原文・理由・まだ分からない点を確かめ、必要なら文言を直してから「この内容で提出」を押してください。',tg:()=>'#draft',done:()=>!!dp(),auto:submitDraft},
+ {role:'dev',t:'開発が条件を出す',d:'画面が開発に切り替わりました。同じ提案に「できる条件」を書き込みます。公開範囲は「お客様にも公開」です。「コメントする」を押してください。',tg:()=>'#cf-'+dp().id,enter(){U.cm[dp().id]={t:DEMO.dev,vis:'shared'}},done:()=>dp().cm.some(c=>c.by==='dev'),auto(){addComment(dp().id)}},
+ {role:'sales',t:'営業が別の現場の事情を返す',d:'営業は「別の現場では停止直前の映像も必要」と返します。他社名を含むので公開範囲は「社内のみ」です。「コメントする」を押してください。',tg:()=>'#cf-'+dp().id,enter(){U.cm[dp().id]={t:DEMO.sales,vis:'internal'}},done:()=>dp().cm.some(c=>c.by==='sales'),auto(){addComment(dp().id)}},
+ {role:'planning',t:'AIは一つの要望に丸めない',d:'「復旧のふりかえり」と「停止原因の確認」は目的が違うので、AIはまとめずに並べ、開発の条件と未解決の論点を残します。確認できたら「次へ」。',tg:()=>'#synth-'+dp().id},
+ {role:'planning',t:'企画が決める',d:'採否を決めるのは企画です。決定内容は入力済みです。「お客様への説明」と「社内メモ」が分かれている点を見てから「決定して仕様に反映」を押してください。',tg:()=>'#df-'+dp().id,enter(){U.dec[dp().id]=demoDec()},done:()=>dp().st!=='open',auto(){decide(dp().id)}},
+ {role:'customer',t:'判断がお客様に返る',d:'お客様の画面に戻りました。自分の発言が仕様のどこに反映されたか、変更前後、採否の理由、引き続き相談する点が見えます。営業の社内メモや他社の原文は表示されません。',tg:()=>'#reflect'}];
+function gEnter(){const st=STEPS[U.guide];S.role=st.role;U.gdone=false;st.enter&&st.enter();save();render();
+ requestAnimationFrame(()=>{const el=$(st.tg());if(el)el.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'})})}
+function gCheck(){if(U.guide<0)return;const st=STEPS[U.guide];if(st.done&&st.done()&&!U.gdone){U.gdone=true;if(st.autoNext){U.guide++;gEnter()}else renderGuide()}}
+function gNext(){if(U.guide>=STEPS.length-1){U.guide=-1;U.fin=true;render();return}U.guide++;gEnter()}
+
+/* ---------- render ---------- */
+function renderRoles(){
+ $('#roles').innerHTML='<span class="lab">表示する立場（デモ用）</span>'+Object.entries(ROLES).map(([k,r])=>`<button data-role="${k}" aria-pressed="${S.role===k}">${r.n}<small>${esc(r.who)}</small></button>`).join('');
+}
+function renderGuide(){
+ const g=$('#guide');
+ if(U.guide<0){g.innerHTML=`<div class="gb"><b>${U.fin?'デモはここまでです。':'同じたたき台を、4つの立場で直していくプロトタイプです。'}</b><p>${U.fin?'続けて、好きな立場で別の提案を自由に書いて試せます（例：お客様として「停止の30秒前から見たい」「止まったらスマホに知らせてほしい」）。':'「デモを始める」で、お客様の発言が仕様の差分になり、社内外の異なる意見が残り、企画の判断がお客様に返るまでを約3分で体験できます。AIの応答はブラウザ内で作る模擬で、外部には何も送りません。'}</p></div><div class="gact"><button class="pri" data-g="start">${U.fin?'もう一度デモを見る':'デモを始める'}</button></div>`;return}
+ const st=STEPS[U.guide],i=U.guide;const can=!st.done||U.gdone;
+ g.innerHTML=`<div class="dots" aria-hidden="true">${STEPS.map((_,k)=>`<i class="${k<i?'ok':k===i?'on':''}"></i>`).join('')}</div>
+ <div class="gb"><b>${i+1}/${STEPS.length}　${esc(st.t)}　<span class="rc r-${st.role}">${ROLES[st.role].n}の画面</span></b><p>${esc(st.d)}</p></div>
+ <div class="gact">${can?`<button class="pri" data-g="next">${i===STEPS.length-1?'デモを終えて自由に試す':U.gdone?'できました。次へ':'次へ'}</button>`:`<button data-g="auto">代わりに操作する</button>`}<button data-g="end">終了</button></div>`;
+}
+function renderSpec(){
+ const base=U.cmp===null?S.v-1:U.cmp;
+ const opts=[`<option value="0"${base===0?' selected':''}>表示しない</option>`].concat(Array.from({length:S.v-1},(_,k)=>S.v-1-k).map(v=>`<option value="${v}"${v===base?' selected':''}>v0.${v} からの変更</option>`)).join('');
+ const open={};S.props.filter(p=>p.st==='open'&&seeProp(p)).forEach(p=>{const k=p.ai.itemId||('sec-'+p.ai.secId);(open[k]=open[k]||[]).push(p)});
+ const chip=list=>list?list.map(p=>`<button class="chip p" data-goto="prop-${p.id}">提案：${esc(cust()&&p.org!==ORG&&p.by==='customer'?'他のお客様':ROLES[p.by].n)}</button>`).join(''):'';
+ let h=`<div class="colhead"><h2>仕様案 <span class="ver">v0.${S.v}</span></h2><label class="r">赤入れ<select id="cmp">${opts}</select></label></div>`;
+ h+=cust()?`<div class="banner c"><b>A社 山田さんの画面</b>：A社に公開された内容だけを表示しています。社内メモ・他社の発言原文は出ません。<br>※立場の切り替えはデモ用です。実際はログインと権限で制御します。</div>`:`<div class="banner">社内の画面：斜線の項目と「社内のみ」の印は、お客様の画面には出ません。</div>`;
+ S.secs.forEach((s,si)=>{
+  h+=`<section class="sec"><h3><span class="no">${si+1}</span>${esc(s.t)}${chip(open['sec-'+s.id])}</h3><ol>`;
+  s.items.forEach(it=>{
+   if(!seeVis(it.vis))return;const cur=textAt(it,S.v),old=base?textAt(it,base):cur;if(cur==null)return;
+   const changed=base&&old!==cur;
+   h+=`<li class="item${changed?' chg':''}${it.vis==='internal'?' int':''}" id="item-${it.id}"><span class="ino">${numOf(it.id)}</span><div>${changed?dHtml(old,cur):esc(cur)}</div>`;
+   const c=chip(open[it.id])+(it.vis==='internal'?'<span class="chip lock">社内のみ</span>':'')+(changed?`<span class="chip">v0.${base}から${old==null?'追加':'変更'}</span>`:'');
+   h+=c?`<div class="chips">${c}</div></li>`:'</li>';
+  });
+  h+='</ol></section>';
+ });
+ const iss=S.issues.filter(q=>seeVis(q.vis));
+ h+=`<section class="sec issues"><h3>未解決の論点</h3>${iss.length?`<ul>${iss.map(q=>`<li>${esc(q.t)} <span class="note">（${esc(q.from)}）</span>${q.vis==='internal'?' <span class="lockb">社内のみ</span>':''}</li>`).join('')}</ul>`:'<p class="empty">なし</p>'}</section>`;
+ $('#col-spec').innerHTML=h;
+}
+function aiBlock(a,title){
+ const tgt=a.op==='add'?`${secNo(a.secId)}章「${esc(S.secs[secNo(a.secId)-1].t)}」に新しい項目を追加`:`${numOf(a.itemId)}（${esc(find(a.itemId).s.t)}）を変更`;
+ return`<div class="ai"><div class="ailbl">${title}</div><dl><dt>どこを</dt><dd>${tgt}</dd><dt>どう変える</dt><dd>${dHtml(a.before,a.after)}</dd><dt>なぜ</dt><dd>${esc(a.why)}</dd><dt>まだ分からない点</dt><dd>${a.unk.length?`<ul>${a.unk.map(u=>`<li>${esc(u)}</li>`).join('')}</ul>`:'なし'}</dd></dl></div>`;
+}
+function chgList(ch){return`<ul class="chg-list">${ch.map(c=>`<li><b class="ino">${esc(c.no)}</b><div>${c.k==='keep'?`${esc(c.a)} <span class="k">変更せずに残す</span>`:dHtml(c.b,c.a)+`<span class="k">${c.k==='add'?'新しく追加':'変更'}</span>`}</div></li>`).join('')}</ul>`}
+function decBlock(p){
+ const h=S.hist.find(x=>x.id===p.dec);if(!h)return'';
+ return`<div class="dec"><div class="ph"><span class="rc r-planning">企画</span><b>${esc(h.title)}</b><span class="st ${h.v?'st-done':'st-no'}">${esc(h.res)}${h.v?` → v0.${h.v}`:''}</span></div>${h.ch.length?chgList(h.ch):''}${h.pub?`<p><span class="lbl">お客様への説明</span>${esc(h.pub)}</p>`:''}${!cust()&&h.memo?`<div class="memo"><span class="lockb">社内メモ</span> ${esc(h.memo)}</div>`:''}</div>`;
+}
+function propCard(p){
+ const cms=p.cm.filter(c=>seeVis(c.vis)),sy=synthOf(p),open=p.st==='open';
+ let h=`<article class="card prop${open?' o':''}" id="prop-${p.id}"><div class="ph">${roleTag(p.by,p.org)}<b>${esc(whoOf(p))}</b><time>${esc(p.at)}</time>${!cust()?(p.vis==='internal'?'<span class="lockb">社内のみ</span>':p.vis==='shared'?'<span class="tag">全員に公開</span>':`<span class="tag">${esc(p.vis)}と社内に公開</span>`):''}<span class="st ${open?'st-open':p.st==='rejected'||p.st==='hold'?'st-no':'st-done'}">${RES[p.st]}</span></div>`;
+ h+=seeRaw(p)?`<blockquote class="raw"><span class="lbl">普段の言葉（原文）</span>${esc(p.raw)}</blockquote>`:'<p class="hid">他のお客様の発言です。原文と社名は表示されず、仕様への翻訳だけが共有されます。</p>';
+ h+=aiBlock(p.ai,'AIの翻訳（模擬）');
+ if(cms.length)h+=`<div class="disc"><span class="lbl">議論</span>${cms.map(c=>`<div class="cm"><div class="ph"><span class="rc r-${c.by}">${ROLES[c.by].n}</span><b>${esc(c.who)}</b><time>${esc(c.at)}</time><span class="tag">AIの分類：${esc(c.tag)}</span>${c.vis==='internal'?'<span class="lockb">社内のみ</span>':''}</div><p>${esc(c.t)}</p></div>`).join('')}</div>`;
+ if(sy){const conds=sy.conds.filter(c=>!cust()||c.pub);
+  h+=`<div class="synth" id="synth-${p.id}"><div class="ailbl">AIの整理（模擬）</div>${sy.note?`<p class="note" style="margin:4px 0 0">${esc(sy.note)}</p>`:''}<div class="scenes">${sy.scenes.map(s=>`<div class="scene"><small>利用場面</small><b>${esc(s.l)}</b>${esc(cust()?s.c:s.t)}${cust()?'':`<br><small>出どころ：${esc(s.src)}</small>`}</div>`).join('')}</div>${conds.length?`<h4>実現の条件</h4><ul>${conds.map(c=>`<li>${esc(c.t)}${!c.pub&&!cust()?' <span class="lockb">社内のみ</span>':''}</li>`).join('')}</ul>`:''}${sy.open.length?`<h4>未解決の論点</h4><ul>${sy.open.map(o=>`<li>${esc(o)}</li>`).join('')}</ul>`:''}</div>`}
+ if(open){const f=U.cm[p.id]||{};
+  h+=`<div class="form" id="cf-${p.id}"><label for="cm-${p.id}">${cust()?'補足・質問を書く':'コメントする'}</label><textarea id="cm-${p.id}" data-cm="${p.id}" rows="2" placeholder="${cust()?'普段の言葉でどうぞ':'条件・懸念・別の利用場面など'}">${esc(f.t||'')}</textarea><div class="row">${cust()?'<span class="note">提供側の担当者に共有されます</span>':`<select data-cmv="${p.id}" aria-label="公開範囲"><option value="internal"${(f.vis||'internal')==='internal'?' selected':''}>社内のみ</option><option value="shared"${f.vis==='shared'?' selected':''}>お客様にも公開</option></select>`}<button data-cbtn="${p.id}">コメントする</button></div></div>`;
+  if(S.role==='planning')h+=decForm(p);
+ }else h+=decBlock(p);
+ return h+'</article>';
+}
+function decForm(p){
+ const f=U.dec[p.id]=U.dec[p.id]||defDec(p);
+ const items=S.secs.flatMap(s=>s.items.filter(it=>textAt(it,S.v)!=null).map(it=>`${it.id}|${numOf(it.id)} ${textAt(it,S.v).slice(0,18)}…`));
+ return`<div class="form" id="df-${p.id}"><span class="lbl">企画の判断</span>
+ <div class="row"><select data-dres="${p.id}" aria-label="採否">${['adopted','partial','rejected','hold'].map(k=>`<option value="${k}"${f.res===k?' selected':''}>${RES[k]}</option>`).join('')}</select></div>
+ <label for="dt-${p.id}">決定の見出し</label><textarea id="dt-${p.id}" rows="1" data-df="${p.id}" data-k="title">${esc(f.title)}</textarea>
+ <label>仕様への反映（採用・一部採用のとき）</label>${f.ops.map((o,k)=>`<div class="op"><div class="row"><select data-opk="${p.id}:${k}" aria-label="操作">${[['replace','変更'],['add','後ろに追加'],['keep','変更せずに残す']].map(([v,l])=>`<option value="${v}"${o.kind===v?' selected':''}>${l}</option>`).join('')}</select><select data-opi="${p.id}:${k}" aria-label="対象の項目">${o.itemId?'':`<option value="">${secNo(o.secId)}章の末尾</option>`}${items.map(x=>{const[i,l]=x.split('|');return`<option value="${i}"${o.itemId===i?' selected':''}>${esc(l)}</option>`}).join('')}</select></div>${o.kind==='keep'?'':`<textarea rows="3" data-opt="${p.id}:${k}" aria-label="新しい文言">${esc(o.text)}</textarea>`}</div>`).join('')}
+ <button data-addop="${p.id}">＋ 反映する項目を足す</button>
+ <label for="di-${p.id}">未解決の論点として残す（1行に1つ）</label><textarea id="di-${p.id}" rows="3" data-df="${p.id}" data-k="iss">${esc(f.iss)}</textarea>
+ <label for="dp-${p.id}">お客様への説明（お客様の画面に出ます）</label><textarea id="dp-${p.id}" rows="3" data-df="${p.id}" data-k="pub">${esc(f.pub)}</textarea>
+ <label for="dm-${p.id}">社内メモ（お客様には出ません）</label><textarea id="dm-${p.id}" rows="2" data-df="${p.id}" data-k="memo">${esc(f.memo)}</textarea>
+ <div class="row"><button class="pri" data-dbtn="${p.id}" id="dbtn-${p.id}">決定して仕様に反映</button></div></div>`;
+}
+function renderProps(){
+ let h=`<div class="colhead"><h2>変更提案と議論</h2></div>`;
+ if(cust()){const mine=S.props.filter(p=>p.org===ORG);
+  if(mine.length)h+=`<section class="card reflect" id="reflect"><h3>あなたの発言のゆくえ</h3>${mine.slice().reverse().map(p=>{const hh=p.dec&&S.hist.find(x=>x.id===p.dec);const n=p.cm.filter(c=>c.vis==='shared').length;
+   return`<div style="margin-bottom:10px"><div class="flow"><span class="ok">提出</span><span class="${n||hh?'ok':''}">提供側で検討${n?`（公開コメント${n}件）`:''}</span><span class="${hh?'ok':''}">企画が決定</span></div><blockquote class="raw"><span class="lbl">あなたの言葉</span>${esc(p.raw)}</blockquote>${hh?`<p style="margin:6px 0"><b>結果：${esc(hh.res)}</b>${hh.v?`（仕様案 v0.${hh.v} に反映）`:''}</p>${hh.ch.length?`<span class="lbl">仕様のどこが変わったか</span>${chgList(hh.ch)}`:''}${hh.pub?`<p><span class="lbl">採否の理由</span>${esc(hh.pub)}</p>`:''}${hh.iss&&hh.iss.length?`<span class="lbl">引き続きご相談したい点</span><ul style="margin:0;padding-left:1.1em">${hh.iss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`:'<p class="note">企画が検討しています。開発・営業の確認が進み判断が出ると、ここに結果が返ります。</p>'}</div>`}).join('')}</section>`;
+ }
+ const ct=U.compose[S.role]||'';
+ h+=`<section class="card" id="composer"><h3>${cust()?'チャットで伝える':'変更を提案する'}</h3><textarea id="ctext" rows="3" placeholder="${cust()?'いつもの言葉で。例：停止の30秒前から見たい／止まったらスマホに知らせてほしい':'例：保存期間は設備ごとに変えたい'}">${esc(ct)}</textarea><div class="row">${cust()?'':`<select id="cvis" aria-label="提案の公開範囲"><option value="internal"${U.cvis==='internal'?' selected':''}>社内のみ</option><option value="shared"${U.cvis==='shared'?' selected':''}>お客様にも公開</option></select>`}<button class="pri" id="btn-translate"${U.think?' disabled':''}>AIで仕様の変更案にする</button></div><p class="note" style="margin:6px 0 0">AIの応答は模擬です（ブラウザ内の決まった処理で作成し、外部には送信しません）。提出前に確認・修正できます。</p></section>`;
+ if(U.think)h+=`<section class="card"><p class="think">AI（模擬）が、仕様のどこを・なぜ・どう変えるかに翻訳しています</p></section>`;
+ const d=U.draft;
+ if(d&&d.by===S.role){
+  const opts=S.secs.map((s,si)=>s.items.filter(it=>textAt(it,S.v)!=null&&seeVis(it.vis)).map(it=>`<option value="i:${it.id}"${d.op==='replace'&&d.itemId===it.id?' selected':''}>${numOf(it.id)} ${esc(textAt(it,S.v).slice(0,22))}…を変更</option>`).join('')+`<option value="s:${s.id}"${d.op==='add'&&d.secId===s.id?' selected':''}>${si+1}章「${esc(s.t)}」に追加</option>`).join('');
+  h+=`<section class="card" id="draft"><h3>提出前の確認</h3><blockquote class="raw"><span class="lbl">あなたが書いた原文</span>${esc(d.raw)}</blockquote><div class="ai"><div class="ailbl">AIの翻訳案（模擬）— 直してから提出できます</div>
+  <div class="form" style="border:0;padding-top:0"><label for="d-target">どこを</label><select id="d-target">${opts}</select>
+  <label>どう変える（変更前 → 変更後）</label><div class="op">${dHtml(d.before,d.after)}</div><textarea id="d-after" rows="3" aria-label="変更後の文言">${esc(d.after)}</textarea>
+  <label for="d-why">なぜ</label><textarea id="d-why" rows="3">${esc(d.why)}</textarea>
+  <label for="d-unk">まだ分からない点（1行に1つ）</label><textarea id="d-unk" rows="4">${esc(d.unk.join('\n'))}</textarea></div></div>
+  <div class="row"><button class="pri" id="btn-submit">この内容で提出</button><button id="btn-discard">破棄</button><span class="note">${d.by==='customer'?'提出すると、A社と提供側の担当者に共有されます。他のお客様に原文は表示されません。':''}</span></div></section>`;
+ }
+ const list=S.props.filter(seeProp).slice().reverse().sort((a,b)=>(b.st==='open')-(a.st==='open'));
+ h+=list.length?list.map(propCard).join(''):'<p class="empty">まだ提案はありません。</p>';
+ $('#col-props').innerHTML=h;
+}
+function renderHist(){
+ let h=`<div class="colhead"><h2>決定履歴</h2></div>`;
+ h+=S.hist.slice().reverse().map((x,k)=>{const p=x.pid&&S.props.find(q=>q.id===x.pid);let src='';
+  if(p){src=cust()?(p.org===ORG?'<span class="rc r-customer">あなたの発言から</span>':p.by==='customer'?'<span class="rc r-other">他のお客様の提案から</span>':''):`<span class="rc r-${p.by}">${esc(p.who)}の提案から</span>`}
+  const link=p&&seeProp(p)?` <button class="chip" data-goto="prop-${p.id}">提案を見る</button>`:'';
+  return`<article class="hist${k===0&&x.v===S.v&&S.v>3?' new':''}" id="hist-${x.id}"><div class="ph"><span class="hv">${x.v?'v0.'+x.v:'—'}</span><time>${esc(x.at)}</time><span class="rc r-planning">企画</span><span class="st ${x.v?'st-done':'st-no'}">${esc(x.res)}</span></div><h3>${esc(x.title)}</h3>${src}${link}${x.ch.length?chgList(x.ch):''}${x.pub?`<p><span class="lbl">理由</span>${esc(x.pub)}</p>`:''}${!cust()&&x.memo?`<div class="memo"><span class="lockb">社内メモ</span> ${esc(x.memo)}</div>`:''}</article>`}).join('');
+ $('#col-hist').innerHTML=h;
+}
+function render(){
+ renderRoles();renderGuide();renderSpec();renderProps();renderHist();
+ document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+ if(U.guide>=0){try{const el=$(STEPS[U.guide].tg());el&&el.classList.add('hl')}catch(e){}}
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,[data-goto]');if(!b)return;const ds=b.dataset;
+ if(ds.role){S.role=ds.role;U.cmp=null;save();render();return}
+ if(b.id==='btn-demo'||ds.g==='start'){S=seed();U=freshU();U.guide=0;gEnter();return}
+ if(b.id==='btn-reset'){S=seed();U=freshU();save();render();return}
+ if(ds.g==='next'){gNext();return}
+ if(ds.g==='auto'){STEPS[U.guide].auto();return}
+ if(ds.g==='end'){U.guide=-1;U.fin=false;render();return}
+ if(b.id==='btn-translate'){translate();return}
+ if(b.id==='btn-submit'){submitDraft();return}
+ if(b.id==='btn-discard'){U.draft=null;render();return}
+ if(ds.cbtn){addComment(ds.cbtn);return}
+ if(ds.dbtn){decide(ds.dbtn);return}
+ if(ds.addop){const p=S.props.find(x=>x.id===ds.addop);U.dec[p.id].ops.push({kind:'add',itemId:p.ai.itemId,secId:p.ai.secId,text:''});render();return}
+ if(ds.goto){e.preventDefault();go(ds.goto);const el=document.getElementById(ds.goto);if(el){el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2400)}}
+});
+document.addEventListener('input',e=>{
+ const t=e.target,ds=t.dataset;
+ if(t.id==='ctext')U.compose[S.role]=t.value;
+ else if(t.id==='d-after'&&U.draft)U.draft.after=t.value;
+ else if(t.id==='d-why'&&U.draft)U.draft.why=t.value;
+ else if(t.id==='d-unk'&&U.draft)U.draft.unk=t.value.split('\n');
+ else if(ds.cm)(U.cm[ds.cm]=U.cm[ds.cm]||{}).t=t.value;
+ else if(ds.df)U.dec[ds.df][ds.k]=t.value;
+ else if(ds.opt){const[id,k]=ds.opt.split(':');U.dec[id].ops[k].text=t.value}
+});
+document.addEventListener('change',e=>{
+ const t=e.target,ds=t.dataset;
+ if(t.id==='cmp'){U.cmp=+t.value;renderSpec()}
+ else if(t.id==='cvis')U.cvis=t.value;
+ else if(ds.cmv)(U.cm[ds.cmv]=U.cm[ds.cmv]||{}).vis=t.value;
+ else if(ds.dres)U.dec[ds.dres].res=t.value;
+ else if(ds.opk){const[id,k]=ds.opk.split(':');U.dec[id].ops[k].kind=t.value;render()}
+ else if(ds.opi){const[id,k]=ds.opi.split(':');U.dec[id].ops[k].itemId=t.value||null;render()}
+ else if(t.id==='d-target'&&U.draft){const d=U.draft,[k,id]=t.value.split(':');
+  if(k==='i'){d.op='replace';d.itemId=id;d.secId=find(id).s.id;d.before=textAt(find(id).it,S.v)}else{d.op='add';d.itemId=null;d.secId=id;d.before=null}render()}
+ else if(t.id==='d-after'&&U.draft)render();
+});
+render();
+}
+</script>
+</body>
+</html>
