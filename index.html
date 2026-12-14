@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>みんなでつくる仕様書</title>
+<meta name="claude:search" content="白紙から、議論で仕様をつくる日本語のWebプロトタイプ。企画がテーマを1行書くとAIが決めるべき論点を出し、お客様・営業・開発がそれぞれの画面で普段の言葉で答える。AI（模擬、または自分のGemini APIキー）が答えを要件の言葉にして技術制約と照合し、割れた論点を選択肢にする。まとまったら仕様書を一括でドラフトし、企画が承認する。題材は保育園向けの成長記録アプリで、すべて架空。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Schibsted+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: one shared working draft, calm and exact
+   IDEA the redlined spec sheet on a planning office table, each department marking it from its own desk, with a constraint log and a decision ledger beside it
+   PICTURE the live spec with redline diffs; proposals as boards that move from fact checks to option comparison; a depth meter on each
+   COLOUR stone ground, white sheets, black ink, brick for deletions and open items, teal for insertions and settled facts, one quiet hue per role
+   TYPE Schibsted Grotesk for numbers and Latin + BIZ UDPGothic for Japanese
+   LAYOUT laptop: header, guide strip, three scrolling columns (spec / your desk + proposals / history); 720px and phone: stacked with section links, guide docked */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211f1c);--ink:light-dark(#141210,#ece8e2);--mute:light-dark(#5c574f,#aaa399);--line:light-dark(#d3cec6,#3a3631);--soft:light-dark(#f4f2ee,#1b1917);--brick:light-dark(#c8371e,#f07158);--del:light-dark(#f8dbd3,#4a2219);--ins:light-dark(#0a6656,#74d6c2);--insbg:light-dark(#d3ede6,#15322c);--cust:light-dark(#1d5fb0,#8cb9f2);--sales:light-dark(#8a5704,#e6ad55);--dev:light-dark(#5b4a9e,#b9abf2);--hl:light-dark(#f2b705,#e0b020)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Schibsted Grotesk","BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px;border-radius:6px;border:1px solid var(--line);background:var(--panel);padding:6px 14px}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+textarea,select,input[type=text],input[type=password]{font-size:16px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+textarea{resize:vertical;line-height:1.55}
+header.top{background:var(--ink);color:var(--bg);padding:10px max(16px,2vw);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.brand h1{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.01em}
+.brand p{margin:2px 0 0;font-size:13px;opacity:.75}
+.roles{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.roles .lab{font-size:13px;opacity:.75;margin-right:2px}
+.roles button{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent);display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;padding:5px 12px;position:relative}
+.roles button small{font-size:12px;opacity:.8;font-weight:400}
+.roles button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}
+.roles .badge{position:absolute;top:-6px;right:-6px;background:var(--brick);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px;font-weight:700}
+.tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tools button,.tools select{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 35%,transparent)}
+.tools select{width:auto;font-size:14px;min-height:40px}
+.tools select option{color:#141210;background:#fff}
+.tools .pri{background:var(--brick);border-color:var(--brick);color:#fff}
+.aichip{font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);align-self:center;white-space:nowrap}
+.aichip.on{background:var(--ins);border-color:var(--ins);color:#fff}
+#guide{background:var(--panel);border-bottom:1px solid var(--line);padding:10px max(16px,2vw);display:flex;gap:14px 20px;align-items:center;flex-wrap:wrap}
+#guide .gb{flex:1 1 380px}
+#guide b{font-size:16px}
+#guide p{margin:2px 0 0;color:var(--mute);max-width:84ch}
+.dots{display:flex;gap:4px}
+.dots i{width:18px;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--brick)}
+.dots i.ok{background:var(--ink)}
+.gact{display:flex;gap:6px;flex-wrap:wrap}
+.pt{font-size:13px;margin-top:4px;padding-left:8px;border-left:3px solid var(--hl);color:var(--ink)}
+.note{font-size:13px;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,.85fr);grid-template-areas:"s p h";min-height:0}
+.col{overflow:auto;padding:16px max(14px,1.4vw) 40px;border-right:1px solid var(--line)}
+#col-spec{grid-area:s;background:var(--panel)}
+#col-props{grid-area:p}
+#col-hist{grid-area:h;border-right:0}
+.colhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.colhead h2{margin:0;font-size:20px;letter-spacing:-.01em}
+.ver{font-family:"Schibsted Grotesk",sans-serif;color:var(--brick)}
+.colhead .r{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.colhead select{width:auto;font-size:14px;padding:4px 6px}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tabs button{min-height:36px;padding:3px 12px;font-size:14px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.banner{font-size:13px;padding:8px 10px;border-radius:6px;margin-bottom:12px;border:1px solid var(--line);background:var(--soft)}
+.banner.c{border-color:var(--cust);background:color-mix(in srgb,var(--cust) 9%,var(--panel))}
+.sec{margin:0 0 14px}
+.sec h3{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:3px}
+.sec h3 .no{font-family:"Schibsted Grotesk",sans-serif}
+.sec ol{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:4px 6px;padding:7px 4px;border-bottom:1px dotted var(--line);border-radius:4px}
+.ino{font-family:"Schibsted Grotesk",sans-serif;color:var(--mute);font-weight:700;white-space:nowrap}
+.item.chg{background:color-mix(in srgb,var(--insbg) 45%,transparent)}
+.item.int{background:repeating-linear-gradient(135deg,transparent 0 8px,color-mix(in srgb,var(--line) 40%,transparent) 8px 9px)}
+.chips{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;background:var(--panel);min-height:26px;line-height:22px;white-space:nowrap}
+button.chip{cursor:pointer}
+.chip.p{border-color:var(--brick);color:var(--brick);font-weight:700}
+.chip.c{border-color:var(--dev);color:var(--dev)}
+.chip.lock{border-style:dashed}
+del{background:var(--del);color:var(--brick);text-decoration:line-through;text-decoration-thickness:2px}
+ins{background:var(--insbg);color:var(--ins);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+.issues ul{margin:6px 0 0;padding-left:1.2em}
+.issues li{margin:3px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.card>h3{margin:0 0 8px;font-size:16px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.row select{width:auto}
+.rc{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:4px;padding:1px 7px;white-space:nowrap}
+.r-customer{background:var(--cust)}.r-sales{background:var(--sales)}.r-planning{background:var(--ink);color:var(--bg)}.r-dev{background:var(--dev)}.r-other{background:var(--mute)}
+:root[data-theme=dark] .r-customer,:root[data-theme=dark] .r-sales,:root[data-theme=dark] .r-dev{color:#141210}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .r-customer,:root:not([data-theme=light]) .r-sales,:root:not([data-theme=light]) .r-dev{color:#141210}}
+.ph{display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.ph time{color:var(--mute);font-size:13px;font-family:"Schibsted Grotesk",sans-serif}
+.st{margin-left:auto;font-size:12px;font-weight:700;border-radius:4px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.st-open{color:var(--brick)}.st-done{color:var(--ins)}.st-no{color:var(--mute)}
+.prop{border-left:4px solid var(--line)}
+.prop.o{border-left-color:var(--brick)}
+blockquote.raw{margin:10px 0;padding:8px 12px;background:var(--soft);border-radius:6px}
+.lbl{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:2px}
+.hid{font-size:13px;color:var(--mute);margin:8px 0;padding:6px 10px;border:1px dashed var(--line);border-radius:6px}
+.ai{border:1px dashed var(--mute);border-radius:6px;padding:8px 12px;margin:8px 0}
+.ai dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 10px;margin:6px 0 0}
+.ai dt{font-size:13px;font-weight:700;color:var(--mute)}
+.ai dd{margin:0}
+.ailbl{font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ailbl::before{content:"AI";font-family:"Schibsted Grotesk",sans-serif;border:1px solid var(--ink);border-radius:3px;padding:0 4px;font-size:11px}
+.tag{font-size:12px;border:1px dashed var(--mute);border-radius:4px;padding:0 6px;color:var(--mute);white-space:nowrap}
+.lockb{font-size:12px;border:1px dashed var(--brick);color:var(--brick);border-radius:4px;padding:0 6px;white-space:nowrap}
+.depth{display:flex;list-style:none;margin:10px 0 4px;padding:0;gap:2px;flex-wrap:wrap}
+.depth li{flex:1 1 7em;font-size:12px;padding:4px 8px;background:var(--soft);border:1px solid var(--line);color:var(--mute);position:relative}
+.depth li:first-child{border-radius:6px 0 0 6px}
+.depth li:last-child{border-radius:0 6px 6px 0}
+.depth li.ok{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.depth li.on{background:var(--panel);color:var(--brick);border-color:var(--brick);font-weight:700}
+.deep{margin:6px 0;font-size:14px;font-weight:700;color:var(--ins);background:var(--insbg);border-radius:6px;padding:6px 10px}
+.cons{list-style:none;margin:4px 0 0;padding:0}
+.cons li{padding:5px 0;border-bottom:1px dotted var(--line);display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline}
+.vd{font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;white-space:nowrap;border:1px solid currentColor}
+.v-抵触{color:var(--brick);background:var(--del)}
+.v-条件付き{color:var(--sales)}
+.v-関係あり{color:var(--mute)}
+.blk{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.qc{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:6px 0;background:var(--soft)}
+.qc.done{background:var(--panel)}
+.qc.mine{border:2px solid var(--brick);background:var(--panel)}
+.qc p{margin:4px 0}
+.qc .ans{border-left:3px solid var(--ins);padding-left:8px;margin-top:6px}
+.kind{font-size:12px;font-weight:700;border-radius:4px;padding:0 6px;white-space:nowrap}
+.k-fact{background:var(--insbg);color:var(--ins)}
+.k-judge{background:var(--del);color:var(--brick)}
+.scroll{overflow-x:auto}
+table.opts{border-collapse:collapse;width:100%;min-width:520px;font-size:14px;background:var(--panel)}
+.opts th,.opts td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+.opts thead th{background:var(--soft)}
+.opts th.rh{font-size:12px;color:var(--mute);width:7.5em;background:var(--soft)}
+.opts .lv{font-size:18px;font-weight:700;margin-right:4px}
+.opts label{display:flex;gap:6px;align-items:flex-start;cursor:pointer;font-weight:700}
+.opts input{margin-top:4px;width:18px;height:18px}
+.opts .sel{outline:2px solid var(--brick);outline-offset:-2px}
+.form{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.form label.f{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}
+.op{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;background:var(--soft)}
+.op .row{margin:0 0 6px}
+.dec{margin-top:10px;background:var(--soft);border-radius:6px;padding:10px 12px}
+.chg-list{margin:6px 0;padding:0;list-style:none}
+.chg-list li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:6px;padding:4px 0;border-bottom:1px dotted var(--line)}
+.chg-list .k{font-size:12px;color:var(--mute);display:block}
+.hist{border-left:2px solid var(--ink);padding:0 0 14px 14px;position:relative;margin-left:6px}
+.hist::before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--ink)}
+.hist.new::before{background:var(--brick);border-color:var(--brick)}
+.hv{font-family:"Schibsted Grotesk",sans-serif;font-weight:700}
+.hist h3{margin:2px 0 4px;font-size:15px}
+.hist p{margin:4px 0}
+.memo{font-size:13px;border:1px dashed var(--brick);border-radius:6px;padding:4px 8px;margin-top:6px}
+.reflect{border:2px solid var(--cust);background:color-mix(in srgb,var(--cust) 6%,var(--panel))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:8px;margin-bottom:10px}
+.kpi{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.kpi b{display:block;font-family:"Schibsted Grotesk",sans-serif;font-size:28px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mute)}
+.kan{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:8px}
+.lane{background:var(--soft);border-radius:8px;padding:8px}
+.lane h4{margin:0 0 6px;font-size:13px;display:flex;justify-content:space-between}
+.lane.deepl{background:var(--insbg)}
+.kc{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 8px;margin-bottom:6px;font-size:13px;text-align:left;width:100%;display:block;min-height:0}
+.kc b{display:block;font-size:13px}
+table.sites{border-collapse:collapse;width:100%;font-size:14px;min-width:460px}
+.sites th,.sites td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.sites th{font-size:12px;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 40px)}
+dialog::backdrop{background:rgb(20 18 16/.45)}
+.dh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.dh h2{margin:0;font-size:18px;flex:1}
+.db{padding:14px 16px 18px}
+.db>label{display:block;font-size:13px;font-weight:700;margin:10px 0 3px}
+.warn{font-size:13px;border-left:3px solid var(--brick);background:var(--soft);padding:6px 10px;margin:8px 0}
+.okt{color:var(--ins);font-weight:700}
+.err{color:var(--brick);font-weight:700}
+.tr{border-left:2px solid var(--ink);margin-left:6px;padding:0 0 14px 14px;position:relative}
+.tr::before{content:"";position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--ink)}
+.tr.open::before{border-color:var(--brick)}
+.tr h3{margin:0 0 4px;font-size:15px}
+.think{color:var(--mute);font-size:14px}
+.think::after{content:"…";animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+details.add summary{cursor:pointer;font-size:13px;color:var(--mute);padding:6px 0}
+.hl{outline:3px solid var(--hl);outline-offset:3px;animation:pulse 1.6s ease-out 2}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--hl) 70%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+@media(prefers-reduced-motion:reduce){.hl,.think::after{animation:none}}
+.jump{display:none}
+.empty{color:var(--mute);font-size:14px}
+body.pres main,body.pres #guide{zoom:1.14}
+body.pres #guide b{font-size:19px}
+@media(max-width:1180px) and (min-width:861px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"s p" "h p"}#col-hist{border-top:1px solid var(--line);border-right:1px solid var(--line)}}
+@media(max-width:860px){body{display:block;height:auto;padding-bottom:160px}main{display:block}.col{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.jump{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--line);overflow-x:auto}.jump a{flex:none;color:var(--ink);font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none}#guide{position:fixed;bottom:0;left:0;right:0;z-index:10;border-top:2px solid var(--ink);max-height:48vh;overflow:auto;box-shadow:0 -4px 12px rgb(0 0 0/.12)}.tools{margin-left:0}html{scroll-padding-top:56px}}
+@media(max-width:520px){.ai dl{grid-template-columns:minmax(0,1fr)}.roles button{padding:4px 9px}.brand h1{font-size:19px}}
+.theme{border-left:4px solid var(--brick);background:var(--soft);padding:6px 10px;border-radius:0 6px 6px 0;margin-bottom:10px;font-weight:700}
+.theme .lbl{font-weight:700}
+.prog{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.pg{font-size:12px;border:1px solid currentColor;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.pg b{font-family:"Schibsted Grotesk",sans-serif;font-size:14px}
+.s-empty{color:var(--mute)}.s-gathering{color:var(--sales)}.s-split{color:var(--brick)}.s-agreed{color:var(--ins)}.s-spec{color:var(--ink)}
+.topic{border-left:4px solid var(--line)}.topic.t-split{border-left-color:var(--brick)}.topic.t-agreed{border-left-color:var(--ins)}.topic.t-gathering{border-left-color:var(--sales)}.topic.t-spec{border-left-color:var(--ink)}
+.note-i{border-top:1px dotted var(--line);padding:8px 0 4px;margin-top:6px}
+.note-i blockquote.raw{margin:6px 0}
+.kn{border:1px solid var(--line);color:var(--mute)}
+.gist{border-left:3px solid var(--ins);padding:2px 0 2px 8px;margin:6px 0}
+.bsec{font-size:14px;margin:16px 0 6px;border-bottom:1px solid var(--ink);padding-bottom:2px}
+ul.ol{list-style:none;margin:0;padding:0}
+.oli{padding:7px 4px;border-bottom:1px dotted var(--line)}
+.oli .pre{color:var(--mute);font-size:14px;margin:2px 0 4px}
+.emptyspec{border:1px dashed var(--line);border-radius:8px;padding:14px 16px;color:var(--mute)}
+.emptyspec p{margin:4px 0}
+.draftrev{border:2px solid var(--brick);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.draftrev>h3{margin:0 0 4px;font-size:17px}
+.item.rmv>div:not(.chips){opacity:.45}
+.item textarea{margin-top:4px}
+.skrow{border:1px solid var(--line);border-radius:6px;padding:8px;margin:8px 0;background:var(--soft)}
+.skh{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.skh .no{font-family:"Schibsted Grotesk",sans-serif;font-weight:700;width:1.4em;flex:none}
+.sksec{flex:0 0 9em}.skt{flex:1}
+.chips.pend{margin:6px 0 0}
+label.chip{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+label.f{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}
+@media(max-width:520px){.skh{flex-wrap:wrap}.sksec{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>みんなでつくる仕様書</h1><p>白紙から、議論で仕様をつくる／登場する園・会社・人物・データはすべて架空</p></div>
+  <div class="roles" id="roles" aria-label="表示する立場（デモ用の切り替え）"></div>
+  <div class="tools"><button id="btn-demo" class="pri">デモを始める</button><select id="mode" aria-label="見せ方"><option value="self">ひとりで試す</option><option value="pres">会議で見せる</option></select><button id="btn-ai">AI設定</button><span class="aichip" id="aichip"></span><button id="btn-reset">初期状態に戻す</button></div>
+</header>
+<div id="guide" aria-live="polite"></div>
+<main>
+  <nav class="jump" aria-label="列へ移動"><a href="#col-spec">仕様書</a><a href="#col-props">作業と論点</a><a href="#col-hist">決定履歴</a></nav>
+  <section class="col" id="col-spec" aria-label="仕様書"></section>
+  <section class="col" id="col-props" aria-label="あなたの作業と論点"></section>
+  <section class="col" id="col-hist" aria-label="決定履歴"></section>
+</main>
+<dialog id="dlg-x" aria-labelledby="x-h"><div class="dh"><h2 id="x-h"></h2><button data-close>閉じる</button></div><div class="db" id="x-b"></div></dialog>
+<dialog id="dlg-ai" aria-labelledby="ai-h"><div class="dh"><h2 id="ai-h">AI設定</h2><button data-close>閉じる</button></div><div class="db">
+  <label for="ai-mode">AIの応答</label><select id="ai-mode"><option value="mock">模擬（外部に送信しない）</option><option value="gemini">Gemini API（自分のAPIキー）</option></select>
+  <div id="ai-g">
+    <label for="ai-key" style="display:block;font-size:13px;font-weight:700;margin:10px 0 3px">Gemini APIキー</label><input type="password" id="ai-key" autocomplete="off" spellcheck="false" placeholder="Google AI Studio で発行したキー">
+    <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px"><input type="checkbox" id="ai-rem"> このブラウザに保存する（オフならタブを閉じると消えます）</label>
+    <label for="ai-model" style="display:block;font-size:13px;font-weight:700;margin:10px 0 3px">モデル</label><div class="row" style="margin:0"><select id="ai-model" style="flex:1"></select><button id="ai-list">キーで使えるモデルを取得</button></div>
+    <div class="row"><button class="pri" id="ai-test">接続テスト</button><button id="ai-clear">キーを消す</button><span id="ai-st" class="note"></span></div>
+    <p class="warn">Gemini を使うと、テーマ・書き込み・論点・仕様書・技術制約がGoogleのAPIに送信されます。架空の内容で試してください。キーはこのブラウザの中だけに保存され、ページやURLには含まれません。</p>
+    <p class="note">claude.ai のアーティファクトでは外部への通信がブラウザに止められるため、Gemini は使えません（自動で模擬に戻ります）。GitHub Pages で公開したページか、手元で開いた index.html で使ってください。</p>
+  </div></div></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROLES={customer:{n:'お客様',who:'A園 主任 山田',lens:'現場の使い方'},sales:{n:'営業',who:'営業 佐藤',lens:'園ごとの事情'},planning:{n:'企画',who:'企画 鈴木',lens:'論点の整理と判断'},dev:{n:'開発',who:'開発 高橋',lens:'技術の前提と制約'}};
+const RK=['customer','sales','dev','planning'];
+const ORG='A園',OTHERS=['B園','C園'],KEY='minna-spec-proto-v4';
+const KINDS=['要望','事実','制約','懸念'],VERD=['抵触','条件付き','関係あり'];
+const STL={empty:'意見待ち',gathering:'材料集め',split:'選択肢を比較',agreed:'まとまった',spec:'仕様に反映'};
+const LANES=['empty','gathering','split','agreed','spec'];
+const now=()=>{const d=new Date();return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- fictional seed: platform constraints and nursery sites ---------- */
+const CONS=()=>[
+ {id:'C1',t:'写真の容量',d:'写真は1枚10MBまで。1園あたり月50GBまで保存できる。',kw:['写真','画像','容量','枚'],vd:'条件付き',vis:'shared'},
+ {id:'C2',t:'園外からの送信',d:'端末は園のWi-Fiで通信する。モバイル回線は入っていないため、散歩先などからは送れない。',kw:['散歩','園外','外出','Wi-Fi','モバイル'],vd:'条件付き',vis:'shared'},
+ {id:'C3',t:'写り込みの自動判定',d:'他の子どもの顔を自動で見分ける機能は、今の基盤にはない。',kw:['写り込','他の子','ほかの子','他のお子'],vd:'抵触',vis:'shared'},
+ {id:'C4',t:'保護者への通知',d:'通知は保護者アプリのプッシュ通知だけ。メールやLINEには送れない。',kw:['通知','知らせ','メール','LINE'],vd:'条件付き',vis:'shared'},
+ {id:'C5',t:'共用タブレットのログイン',d:'共用タブレットは職員ごとにログインを切り替える（1回20秒ほど）。',kw:['タブレット','共用','端末','ログイン'],vd:'条件付き',vis:'shared'},
+ {id:'C6',t:'長期保存の原価',d:'卒園まで（最長6年）保存すると、保管原価が月額料金の15%を超える。',kw:['保存','いつまで','卒園','期間','ずっと'],vd:'条件付き',vis:'internal'}];
+const SITES=()=>[
+ {org:'A園',age:'0〜2歳・45名',dev:'共用タブレット3台',net:'Wi-Fiは園舎のみ',now:'紙の連絡帳からの移行を検討中'},
+ {org:'B園',age:'0〜5歳・120名',dev:'職員の私物スマホは使用禁止',net:'Wi-Fiは園舎と園庭',now:'写真の写り込みで保護者から苦情が出たことがある'},
+ {org:'C園',age:'3〜5歳・80名',dev:'タブレット1人1台',net:'Wi-Fiは園舎のみ',now:'写真販売の業者と契約している'}];
+
+/* ---------- demo script (used only by the guided demo) ---------- */
+const DEMO={theme:'保育園の先生が、子どもの成長記録を手早く残して、保護者と共有できるようにしたい',
+ cust:'写真はその日のうちに保護者に見せたいです。お迎えのときに「今日これやったんだね」と話してもらえるのが一番うれしいので。',
+ dev:'写り込んだ他の子の顔を自動で見分けるのは、今の基盤ではできません。人の目で確認する前提なら大丈夫です。夕方にまとめて送るなら、サーバーの負荷も下がるのでむしろ助かります。',
+ pickPub:'その日のうちに見たいという声と、写り込みへの不安の両方を満たせるためです。担任の確認は1日5分ほどを見込んでいます。',
+ pickMemo:'B園の苦情の件は、営業から園長に個別に説明する。',
+ apPub:'議論でまとまった5項目を、仕様書 v0.1 にしました。「記録をいつまで残すか」は、引き続きご相談させてください。',
+ apMemo:'料金は、保存期間の結論（C6の原価）を待って決める。'};
+const DEMO_TR={
+ cust:{tid:'T4',gist:'写真と記録は、その日のお迎えまでに保護者が見られるようにする。',kind:'要望',why:'お迎えのときの会話のきっかけにするため。',checks:[{cid:'C3',verdict:'関係あり',note:'公開する前に、写り込みをどう確認するかが論点になります。'}],src:'script'},
+ dev:{tid:'T4',gist:'写り込みの確認は人の目で行う前提とする。保護者への公開は夕方の一括送信にできる。',kind:'制約',why:'写り込みの自動判定が今の基盤にないため。',checks:[{cid:'C3',verdict:'抵触',note:'自動判定はできないため、人の目で確認する前提です。'}],src:'script'}};
+const SKEL_DEMO=()=>[
+ {sec:'目的',t:'誰の、どんな手間を減らすか',q:'この機能で、誰のどんな手間をどれだけ減らせたら成功ですか？',to:'planning',kind:'judge',vis:'shared',kw:['目的','手間','負担','時間','楽','成功'],why:'あとの判断の物差しになるため'},
+ {sec:'使う場面',t:'記録する場面と端末',q:'先生はいつ、どの端末で記録しますか？',to:'customer',kind:'fact',vis:'shared',kw:['タブレット','端末','スマホ','入力','お昼寝','午睡','場面'],why:'画面の作りと端末の前提が決まるため'},
+ {sec:'記録する内容',t:'毎日記録すること',q:'毎日記録したい項目は何ですか？（食事・睡眠・写真など）',to:'customer',kind:'fact',vis:'shared',kw:['食事','睡眠','排泄','発達','体温','項目'],why:'入力の手間が決まるため'},
+ {sec:'保護者との共有',t:'保護者にいつ・どう見せるか',q:'記録や写真を、保護者にいつ、どんな形で見せたいですか？',to:'customer',kind:'fact',vis:'shared',kw:['保護者','公開','見せ','共有','お迎え','確認してから'],why:'公開の流れと、確認の責任が決まるため'},
+ {sec:'運用と制約',t:'写真の量と送り方',q:'1日に撮る写真の量と、送る場所・タイミングの前提は？',to:'dev',kind:'fact',vis:'shared',kw:['写真','枚','容量','通信','Wi-Fi','散歩','園外','動画','アップロード'],why:'基盤の上限に収まるかが決まるため'},
+ {sec:'運用と制約',t:'記録をいつまで残すか',q:'園は記録を何年残したいですか？卒園までか、年度末までか。',to:'sales',kind:'fact',vis:'shared',kw:['保存','いつまで','卒園','残し','期間','年度'],why:'保存の原価と料金に直結するため'},
+ {sec:'提供の範囲',t:'料金と最初の版の範囲',q:'最初の版に何を入れ、いくらで提供するか。',to:'planning',kind:'judge',vis:'internal',kw:['料金','価格','費用','プラン','範囲'],why:'事業上の判断のため'}];
+const SEEDN=()=>({
+ T1:[{by:'planning',raw:'先生の記録時間を1日30分から10分にしたい。保護者が「今日どうだった？」と話せる材料を残すのが価値。',gist:'先生の記録時間を1日10分程度に抑え、保護者が子どもの一日を話題にできる材料を残す。',kind:'要望',vis:'shared',at:'12/9 10:12'}],
+ T2:[{by:'customer',org:'B園',who:'B園 保育士',raw:'職員の私物スマホは使えないので、園のタブレットを交代で使っています。文章はお昼寝の時間にまとめて書いています。',gist:'記録は園の共用タブレットで行い、文章は午睡中などにまとめて入力できる。',kind:'事実',vis:'B園',at:'12/9 13:40',checks:[{cid:'C5',verdict:'条件付き',note:'共用タブレットのため、職員ごとのログイン切替が前提になります。'}]},
+     {by:'sales',raw:'ほとんどの園で、活動中は写真だけ撮って、文章はあとで書いています。',gist:'活動中は写真だけをその場で撮り、文章はあとから入力できる。',kind:'事実',vis:'shared',at:'12/9 15:05'}],
+ T3:[{by:'sales',raw:'どの園も、毎日の記録は食事・睡眠・排泄・写真です。発達の記録は月1回の園が多いです。',gist:'毎日の記録は食事・睡眠・排泄・写真とし、発達のようすは月1回まとめて記録できる。',kind:'事実',vis:'shared',at:'12/9 15:08'}],
+ T4:[{by:'customer',org:'B園',who:'B園 園長',raw:'他のお子さんが写っている写真が、そのまま保護者に出るのが一番怖いです。園長が見てから出したい。',gist:'保護者への公開前に、園長が写真を確認できる。',kind:'懸念',vis:'B園',at:'12/10 09:21',checks:[{cid:'C3',verdict:'抵触',note:'写り込みを自動で判定できないため、確認は人の目で行う必要があります。'}]}],
+ T5:[{by:'dev',raw:'1園1日300枚くらいなら今の基盤で問題ありません。ただ端末にSIMがないので、散歩先からは送れません。園に戻ってWi-Fiにつながったら送る形です。',gist:'写真は園のWi-Fiにつながったときに送信する。1園1日300枚程度までを想定する。',kind:'制約',vis:'shared',at:'12/10 11:02',checks:[{cid:'C1',verdict:'関係あり',note:'1日300枚なら、月50GBの上限に収まります。'},{cid:'C2',verdict:'条件付き',note:'散歩先からは送れず、園に戻ってから送信します。'}]}]});
+const ORG_SEED=()=>({
+ T1:{sum:'先生の記録時間を1日10分程度に抑え、保護者が子どもの一日を話題にできる材料を残す。',note:'企画の方針として、このまままとめられます。'},
+ T2:{sum:'記録は園の共用タブレットで行う。活動中は写真だけをその場で撮り、文章は午睡中などにまとめて入力できる。',note:'お客様と営業の声が一致しています。'},
+ T3:{sum:'毎日の記録は食事・睡眠・排泄・写真とし、発達のようすは月1回まとめて記録できる。',note:'営業が複数の園の事情をまとめて答えています。'},
+ T5:{sum:'写真は園のWi-Fiにつながったときに送信する。1園1日300枚程度までを想定する。',note:'開発の前提として、このまままとめられます。'}});
+const T4ORG=withDev=>{
+ const S1={s:'その日のうちに見せたい（A園）'},S2={s:'写り込みが心配（他の園）'},S3={s:'技術の前提（開発）'};
+ const o=[
+  {id:'A',l:'撮ったらすぐ保護者に公開する',d:'撮影・記録した時点で保護者アプリに出す。',c:'撮影した時点で保護者に公開する案。',text:'写真と記録は、撮影・入力した時点で保護者に公開する。',fit:[{...S1,lv:'◎',n:'すぐ見られる'},{...S2,lv:'×',n:'確認する間がない'},{...S3,lv:'×',n:'自動判定はできない'}],cons:['C3'],cost:'小',risk:'他の子どもの写り込みが確認されないまま公開される'},
+  {id:'B',l:'園長が確認してから公開する（翌日）',d:'園長が一覧で確認し、翌朝に公開する。',c:'園長が確認してから、翌日に公開する案。',text:'写真と記録は、園長が確認したあと翌日に保護者へ公開する。',fit:[{...S1,lv:'△',n:'お迎えに間に合わない'},{...S2,lv:'◎',n:'確認してから出せる'},{...S3,lv:'○',n:'人の目なら実現できる'}],cons:[],cost:'小',risk:'公開が翌日になる。園長の確認が1日20分ほど増える'},
+  {id:'C',l:'夕方にまとめて公開し、それまでに担任が写り込みを確認する',d:'16時に一括で公開する。担任は公開前に写り込みだけを確認する。',c:'夕方にまとめて公開し、その前に担任が写り込みを確認する案。',text:'写真と記録は夕方にまとめて保護者へ公開する。公開前に、担任が他の子どもの写り込みを確認する。',fit:[{...S1,lv:'○',n:'お迎え前に見られる'},{...S2,lv:'○',n:'公開前に確認できる'},{...S3,lv:'◎',n:'一括送信でサーバー負荷も下がる'}],cons:['C3'],cost:'中',risk:'担任の確認作業が1日5分ほど増える'}];
+ if(!withDev)return{src:'script',split:true,wait:false,sum:'',note:'A園は「その日のうちに見せたい」、他の園は「確認してから出したい」。目的の違う2つの声です。写り込みを自動で判定できるかは、開発の回答待ちです。',opts:o.slice(0,2).map(x=>Object.assign(x,{fit:x.fit.slice(0,2)})),open:['写り込みを自動で判定できるか（開発の回答待ち）']};
+ return{src:'script',split:true,wait:false,sum:'',note:'事実はそろいました。残るのは「早さ」と「確認」をどこで両立させるかという価値判断です。',opts:o,open:[]}};
+
+/* ---------- state ---------- */
+const seed=()=>({v:4,role:'planning',n:100,stage:'theme',demo:false,theme:null,skel:null,skelSrc:'',topics:[],cons:CONS(),sites:SITES(),specs:[],draft:null,hist:[]});
+const freshU=()=>({tab:'mine',theme:'',compose:{},ctopic:{},cvis:'shared',think:false,draft:null,err:'',sthink:false,serr:'',pend:{},oerr:'',picks:{},dr:{t:{},rm:{}},apr:{pub:'',memo:''},dthink:false,derr:'',ncon:{},nt:{},cmp:null,guide:-1,gdone:false,fin:false,msg:''});
+let S,U=freshU();
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!S||S.v!==4)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let MODE='self';try{MODE=localStorage.getItem('minna-spec-mode')||'self'}catch(e){}
+
+/* ---------- visibility (demo switch, not access control) ---------- */
+const cust=()=>S.role==='customer';
+const seeVis=v=>!cust()||v==='shared';
+const seeTopic=t=>!!t&&seeVis(t.vis);
+const conById=id=>S.cons.find(c=>c.id===id);
+const seeCon=id=>{const c=conById(id);return!!c&&seeVis(c.vis)};
+const scrub=s=>cust()?OTHERS.reduce((a,o)=>a.split(o).join('他の園'),String(s??'')):String(s??'');
+const noteView=n=>{if(!cust()||n.org===ORG)return'full';if(n.by==='customer')return'other';if(n.vis==='shared')return'full';return n.pub?'pub':'none'};
+const roleTag=n=>noteView(n)==='other'?'<span class="rc r-other">他のお客様</span>':`<span class="rc r-${n.by}">${ROLES[n.by].n}</span>`;
+const whoOf=n=>noteView(n)==='other'?'（園名・原文は非公開）':n.who;
+
+/* ---------- topics and spec ---------- */
+const topicById=id=>S.topics.find(t=>t.id===id);
+const lastSpec=()=>S.specs[S.specs.length-1]||null;
+const specAt=v=>S.specs.find(s=>s.v===v)||null;
+const statement=t=>t.pick?t.pick.text:(t.org&&!t.org.split&&!t.org.wait?t.org.sum:'');
+const stOf=t=>{const sp=lastSpec(),it=sp&&sp.items.find(i=>i.tid===t.id),st=statement(t);
+ if(it&&st&&it.basis===st)return'spec';
+ if(t.pick)return'agreed';
+ if(t.org){if(t.org.split)return'split';if(!t.org.wait)return'agreed'}
+ return t.notes.length?'gathering':'empty'};
+const secOrder=()=>{const a=[];S.topics.forEach(t=>{if(!a.includes(t.sec))a.push(t.sec)});return a};
+function numbering(spec){const m={},secs=secOrder();spec.items.forEach(i=>{if(!secs.includes(i.sec))secs.push(i.sec)});
+ const vs=secs.filter(s=>spec.items.some(i=>i.sec===s&&seeVis(i.vis))||S.topics.some(t=>t.sec===s&&seeTopic(t)));
+ vs.forEach((s,si)=>{let k=0;spec.items.filter(i=>i.sec===s&&seeVis(i.vis)).forEach(i=>{m[i.id]=`${si+1}.${++k}`})});return{m,secs:vs}}
+const consFor=t=>S.cons.filter(c=>c.kw.some(k=>t.includes(k)));
+const myQs=r=>S.stage!=='discuss'?[]:S.topics.filter(t=>t.to===r&&seeVis(t.vis)&&stOf(t)!=='spec'&&!t.notes.some(n=>n.by===r&&(r!=='customer'||n.org===ORG)));
+const qCount=r=>S.stage!=='discuss'?0:S.topics.filter(t=>t.to===r&&(r!=='customer'||t.vis==='shared')&&stOf(t)!=='spec'&&!t.notes.some(n=>n.by===r&&(r!=='customer'||n.org===ORG))).length;
+const diff=(a,b)=>{const A=[...a],B=[...b],n=A.length,m=B.length,L=Array.from({length:n+1},()=>new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=A[i]===B[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+ const r=[];const push=(k,c)=>{const l=r[r.length-1];if(l&&l.k===k)l.t+=c;else r.push({k,t:c})};let i=0,j=0;
+ while(i<n&&j<m){if(A[i]===B[j]){push('=',A[i]);i++;j++}else if(L[i+1][j]>=L[i][j+1])push('-',A[i++]);else push('+',B[j++])}
+ while(i<n)push('-',A[i++]);while(j<m)push('+',B[j++]);
+ if(L[0][0]<Math.min(n,m)*.45)return[{k:'-',t:a},{k:'+',t:b}];
+ const out=[];let d='',s='';const fl=()=>{if(d)out.push({k:'-',t:d});if(s)out.push({k:'+',t:s});d=s=''};
+ r.forEach((x,ix)=>{if(x.k==='='){if((d||s)&&ix<r.length-1&&[...x.t].length<=3){d+=x.t;s+=x.t}else{fl();out.push(x)}}else if(x.k==='-')d+=x.t;else s+=x.t});fl();return out};
+const dHtml=(a,b)=>{a=a==null?null:scrub(a);b=b==null?null:scrub(b);return a==null?`<ins>${esc(b)}</ins>`:b==null?`<del>${esc(a)}</del>`:a===b?esc(a):diff(a,b).map(x=>x.k==='='?esc(x.t):x.k==='-'?`<del>${esc(x.t)}</del>`:`<ins>${esc(x.t)}</ins>`).join('')};
+
+/* ---------- AI: settings (key stays in this browser) ---------- */
+const AIK='minna-spec-ai';
+let AI={mode:'mock',key:'',model:'gemini-2.5-flash',remember:false,models:[]};
+try{const a=JSON.parse(localStorage.getItem(AIK)||sessionStorage.getItem(AIK)||'null');if(a)AI=Object.assign(AI,a)}catch(e){}
+const saveAI=()=>{try{const j=JSON.stringify(AI);if(AI.remember){localStorage.setItem(AIK,j);sessionStorage.removeItem(AIK)}else{sessionStorage.setItem(AIK,j);localStorage.removeItem(AIK)}}catch(e){}};
+const useG=()=>AI.mode==='gemini'&&!!AI.key;
+const srcLabel=s=>s==='gemini'?'Gemini':s==='script'?'デモ台本':'模擬';
+const aiName=()=>useG()?'Gemini':'模擬';
+const GBASE='https://generativelanguage.googleapis.com/v1beta/';
+const netMsg=e=>e instanceof TypeError?'ブラウザがGeminiへの通信を止めました（claude.ai のアーティファクトでは外部通信が禁止されています。GitHub Pages か手元で開いてください）':String(e.message).replace(/[.。]\s*$/,'');
+async function gFetch(path,body){
+ const r=await fetch(GBASE+path,{method:body?'POST':'GET',headers:Object.assign({'x-goog-api-key':AI.key},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
+async function gemini(prompt,schema){
+ const j=await gFetch(`models/${encodeURIComponent(AI.model.replace(/^models\//,''))}:generateContent`,{contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:Object.assign({temperature:.3},schema?{responseMimeType:'application/json',responseSchema:schema}:{})});
+ const t=((j.candidates||[])[0]?.content?.parts||[]).map(x=>x.text||'').join('');if(!t)throw new Error('応答が空でした');return schema?JSON.parse(t):t}
+async function listModels(){
+ const j=await gFetch('models?pageSize=200');
+ const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,'')).filter(n=>/gemini/.test(n)&&!/image|tts|live|audio|embedding|banana|vision/.test(n));
+ const score=n=>{const v=parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);return(/flash/.test(n)?1000:0)+(/preview|exp/.test(n)?-500:0)+(/lite/.test(n)?-50:0)+v};
+ return ms.sort((a,b)=>score(b)-score(a))}
+const consText=()=>S.cons.map(c=>`{${c.id}} ${c.t}：${c.d}${c.vis==='internal'?'（社内のみ）':''}`).join('\n');
+const topicsText=list=>list.map(t=>`[${t.id}] ${t.sec}／${t.t}：${t.q}（${t.kind==='fact'?'事実確認・'+ROLES[t.to].n:'判断・企画'}${t.vis==='internal'?'・社内のみ':''}）`).join('\n');
+const notesText=t=>t.notes.map(n=>`- ${ROLES[n.by].n}${n.org?'（'+n.org+'）':''}${n.vis==='internal'?'［社内のみ］':''}：原文「${n.raw}」／要件の言葉「${n.gist}」／種類 ${n.kind}${(n.checks||[]).length?'／制約 '+n.checks.map(c=>c.cid+' '+c.verdict).join('、'):''}`).join('\n')||'（まだ書き込みはありません）';
+const HEAD='あなたはB2B製品の商品企画で、要件と技術制約のすり合わせを速くし、深い議論に最短で連れていくAIです。議事録係ではありません。結論は企画が決めるので、あなたは決めません。';
+
+/* ---------- AI: theme -> skeleton of open questions ---------- */
+function mockSkeleton(th){
+ if(/保育|園児|成長|連絡帳/.test(th))return SKEL_DEMO();
+ const w=th.replace(/[。！!]$/,'');
+ return[
+ {sec:'目的',t:'何がよくなれば成功か',q:`「${w}」で、誰の何がどれだけよくなれば成功ですか？`,to:'planning',kind:'judge',vis:'shared',kw:['目的','成功','時間','手間','負担','減らし'],why:'あとの判断の物差しになるため'},
+ {sec:'使う場面',t:'使う人と場面',q:'誰が、いつ、どこで、どの端末で使いますか？',to:'customer',kind:'fact',vis:'shared',kw:['端末','スマホ','タブレット','PC','現場','場面','使う'],why:'画面と端末の前提が決まるため'},
+ {sec:'使う場面',t:'お客様ごとの違い',q:'お客様ごとに、使い方や環境の違いはありますか？',to:'sales',kind:'fact',vis:'shared',kw:['お客様','他社','ごと','違い'],why:'一社に合わせて他を壊さないため'},
+ {sec:'扱う内容',t:'扱うデータと量',q:'どんなデータを、どれくらいの量・頻度で扱いますか？',to:'dev',kind:'fact',vis:'shared',kw:['データ','量','件','容量','保存','写真','ファイル'],why:'基盤の上限に収まるかが決まるため'},
+ {sec:'公開と権限',t:'誰に何を見せるか',q:'誰に、何を、いつ見せてよいですか？',to:'customer',kind:'fact',vis:'shared',kw:['公開','共有','見せ','権限','通知','知らせ'],why:'確認の責任と権限の設計が決まるため'},
+ {sec:'運用と制約',t:'既存の仕組みとの関係',q:'今の基盤や他システムとの連携で、前提や上限はありますか？',to:'dev',kind:'fact',vis:'shared',kw:['連携','既存','基盤','システム','API','上限','できない'],why:'制約の後出しを防ぐため'},
+ {sec:'提供の範囲',t:'最初の版の範囲と料金',q:'最初の版に何を入れ、いくらで提供しますか？',to:'planning',kind:'judge',vis:'internal',kw:['料金','価格','費用','範囲'],why:'事業上の判断のため'}]}
+async function aiSkeleton(th){
+ const r=await gemini(`${HEAD}
+仕様はまだ白紙です。企画が書いたテーマから、仕様を決めるために答えが必要な「論点」の骨組みを5〜8個出してください。
+- sec：章の名前（テーマに合わせて。例：目的／使う場面／扱う内容／公開と権限／運用と制約／提供の範囲）
+- title：論点の短い名前
+- question：答えを持っている人に直接聞く質問文
+- kind：fact（誰かが知っていれば答えが出る事実）か judge（価値判断）
+- to：fact なら答えを持っている人（customer=現場の使い方、sales=お客様ごとの事情、dev=技術の前提と制約）。judge なら planning
+- vis：お客様にも見せてよい論点は shared。料金や原価など社内だけの論点は internal
+- why：なぜこの論点を先に決めるのか
+- keywords：この論点に関係する書き込みを見分けるための短い言葉を3〜8個
+
+すでに分かっている技術制約の台帳：
+${consText()}
+
+テーマ：「${th}」`,{type:'OBJECT',properties:{topics:{type:'ARRAY',items:{type:'OBJECT',properties:{sec:{type:'STRING'},title:{type:'STRING'},question:{type:'STRING'},kind:{type:'STRING',enum:['fact','judge']},to:{type:'STRING',enum:RK},vis:{type:'STRING',enum:['shared','internal']},why:{type:'STRING'},keywords:{type:'ARRAY',items:{type:'STRING'}}},required:['sec','title','question','kind','to','vis','why','keywords']}}},required:['topics']});
+ const ts=(r.topics||[]).slice(0,10).map(x=>({sec:x.sec,t:x.title,q:x.question,kind:x.kind,to:x.kind==='judge'?'planning':(x.to==='planning'?'customer':x.to),vis:x.vis,why:x.why,kw:x.keywords||[]}));
+ if(!ts.length)throw new Error('論点が返ってきませんでした');return ts}
+
+/* ---------- AI: everyday words -> requirement wording + constraint check ---------- */
+function mockTranslate(t,role,tid){
+ const vis=S.topics.filter(x=>role!=='customer'||x.vis==='shared');
+ let topic=tid&&tid!=='auto'?topicById(tid):null;
+ if(!topic){let bs=0;for(const x of vis){const s=x.kw.filter(k=>t.includes(k)).length;if(s>bs){bs=s;topic=x}}}
+ const sent=t.split(/[。！!？?\n]/).map(x=>x.trim()).filter(Boolean);
+ const core=(sent.find(x=>/たい|ほしい|欲しい|必要|困|できない|できません|べき|怖い|心配/.test(x))||sent[0]||t).replace(/^(あと|それと|あの|えっと|正直|ただ)[、,]?\s*/,'');
+ const m=t.match(/([^。！？\n]*?)(ので|から|ため|せいで)/);
+ const why=m?(m[1]+m[2]).replace(/^[、\s]+/,'')+'。':'（原文に理由の記載はありません）';
+ const kind=role==='dev'&&/できない|できません|無理|厳しい|上限|前提|まで/.test(t)?'制約':/心配|怖い|不安|困る/.test(t)?'懸念':role==='sales'||role==='dev'?'事実':'要望';
+ const gist=kind==='要望'||kind==='懸念'?`「${core.replace(/[。]$/,'')}」に対応する。`:`前提：${core.replace(/[。]$/,'').replace(/(です|でした|ます|ません)$/,m=>m==='ません'?'ない':'')}。`;
+ return{tid:topic?topic.id:'new',newTitle:topic?'':core.slice(0,22),gist,kind,why,checks:consFor(t).filter(c=>role!=='customer'||c.vis==='shared').map(c=>({cid:c.id,verdict:c.vd,note:c.d})),src:'mock'}}
+async function aiTranslate(t,role,tid){
+ const vis=S.topics.filter(x=>role!=='customer'||x.vis==='shared');
+ const r=await gemini(`${HEAD}
+${ROLES[role].n}が普段の言葉で書いた書き込みを、仕様の材料に整えてください。
+1. topicId：どの論点への書き込みか（角括弧内のID）。どれにも当てはまらなければ "new" とし、newTitle に新しい論点の短い名前。${tid&&tid!=='auto'?`書いた人は [${tid}] を選んでいます。`:''}
+2. gist：「要件の言葉」。仕様書の文体（「〜する。」「〜できる。」）で1〜2文。原文にない機能や数値を足さない。
+3. kind：要望／事実／制約／懸念
+4. why：原文から読み取れる理由。なければ「（原文に理由の記載はありません）」
+5. checks：技術制約の台帳と照合し、関係する制約ごとに verdict（抵触／条件付き／関係あり）と note（この書き込みにとって何を意味するか）。関係ないものは出さない。${role==='customer'?'社内のみの制約は出さない。':''}
+
+論点：
+${topicsText(vis)}
+
+技術制約の台帳：
+${consText()}
+
+書いた人：${ROLES[role].n}
+原文：「${t}」`,{type:'OBJECT',properties:{topicId:{type:'STRING'},newTitle:{type:'STRING'},gist:{type:'STRING'},kind:{type:'STRING',enum:KINDS},why:{type:'STRING'},checks:{type:'ARRAY',items:{type:'OBJECT',properties:{cid:{type:'STRING'},verdict:{type:'STRING',enum:VERD},note:{type:'STRING'}},required:['cid','verdict','note']}}},required:['topicId','gist','kind','why','checks']});
+ const ok=vis.some(x=>x.id===r.topicId);
+ return{tid:ok?r.topicId:'new',newTitle:ok?'':(r.newTitle||r.gist).slice(0,24),gist:r.gist,kind:r.kind,why:r.why,checks:(r.checks||[]).filter(c=>conById(c.cid)&&(role!=='customer'||seeVisFor(c.cid))),src:'gemini'}}
+const seeVisFor=cid=>conById(cid).vis==='shared';
+
+/* ---------- AI: organize a topic's voices (agree, or split into options) ---------- */
+function mockOrganize(t){
+ const ns=t.notes,gists=[...new Set(ns.map(n=>n.gist))];
+ const wait=!ns.some(n=>n.by===t.to);
+ const voices=new Set(ns.map(n=>n.by+(n.org||'')));
+ const hard=ns.flatMap(n=>n.checks||[]).filter(c=>c.verdict!=='関係あり');
+ const wants=ns.filter(n=>n.kind==='要望'||n.kind==='懸念');
+ const split=ns.length>=2&&voices.size>=2&&wants.length>=1&&(hard.length>0||new Set(wants.map(n=>n.org||n.by)).size>=2);
+ if(!split)return{src:'mock',split:false,wait,sum:gists.join(''),note:wait?`${ROLES[t.to].n}の回答を待っています。`:'書き込みの内容が食い違っていないので、このまままとめられます。',opts:[],open:wait?[`${ROLES[t.to].n}の回答`]:[]};
+ const w=wants[wants.length-1],c=hard[0]&&conById(hard[0].cid);
+ const sc=ns.map(n=>({id:n.id,s:`${ROLES[n.by].n}${n.org?'（'+n.org+'）':''}の声`,kind:n.kind}));
+ const uniq=a=>a.filter((x,i)=>a.findIndex(y=>y.s===x.s)===i);
+ return{src:'mock',split:true,wait:false,sum:'',note:'目的の違う声、または技術の前提とぶつかる声が混ざっています。選択肢にして比べます。',open:[],opts:[
+  {id:'A',l:'要望どおりにする',d:w.gist,c:'要望どおりに対応する案。',text:w.gist,fit:uniq(sc.map(x=>({s:x.s,lv:x.kind==='制約'?'×':x.id===w.id?'◎':x.kind==='事実'?'○':'△',n:''}))),cons:[...new Set(hard.map(h=>h.cid))],cost:hard.length?'大':'中',risk:c?`制約「${c.t}」に触れる`:'他の声と両立しない'},
+  {id:'B',l:c?`制約「${c.t}」の範囲で、条件付きにする`:'対象を絞って、条件付きにする',d:w.gist.replace(/。$/,'')+(c?`（${c.t}の前提の範囲で）。`:'（対象を絞って提供する）。'),c:'条件を付けて対応する案。',text:w.gist.replace(/。$/,'')+(c?`（${c.t}の前提の範囲で）。`:'（対象を絞って提供する）。'),fit:uniq(sc.map(x=>({s:x.s,lv:'○',n:''}))),cons:c?[c.id]:[],cost:'中',risk:'条件を画面でどう示すかを決める必要がある'},
+  {id:'C',l:'今回は見送り、未決事項に残す',d:'仕様には入れない。',c:'今回は見送り、引き続き相談する案。',text:'',fit:uniq(sc.map(x=>({s:x.s,lv:x.kind==='制約'?'◎':'△',n:''}))),cons:[],cost:'小',risk:'書き込んだ人の困りごとが残る'}]}}
+async function aiOrganize(t){
+ const r=await gemini(`${HEAD}
+論点に集まった声を整理してください。
+- 声の目的が同じで、技術の前提ともぶつからないなら split=false とし、sum に仕様書の文体（1〜2文）でまとめる。答えを持っている人（${t.kind==='fact'?ROLES[t.to].n:'企画'}）の声がまだなく、まとめるには早いなら wait=true。
+- 目的の違う声が混ざっている、または技術の前提とぶつかるなら split=true とし、企画が比べて選べる案を2〜3個 options に出す。目的の違う声を一つにまとめない。
+  options：label、desc（社内向け）、customerDesc（お客様に見せてよい説明）、text（採用したら仕様に入る文。見送りなら空文字）、fit（声ごとの満たし方。scene は声の短い名前、level は ◎/○/△/×、note は短く）、constraints（触れる制約のID）、cost（小/中/大）、risk
+- note：いまの状態を1文で。open：まだ足りない材料。
+- sum・label・customerDesc・text・scene には園や会社の名前、社内のみの情報を書かない（「他の園」などと言い換える）。
+
+論点：[${t.id}] ${t.sec}／${t.t}：${t.q}
+
+集まった声：
+${notesText(t)}
+
+技術制約の台帳：
+${consText()}`,{type:'OBJECT',properties:{split:{type:'BOOLEAN'},wait:{type:'BOOLEAN'},sum:{type:'STRING'},note:{type:'STRING'},open:{type:'ARRAY',items:{type:'STRING'}},options:{type:'ARRAY',items:{type:'OBJECT',properties:{label:{type:'STRING'},desc:{type:'STRING'},customerDesc:{type:'STRING'},text:{type:'STRING'},fit:{type:'ARRAY',items:{type:'OBJECT',properties:{scene:{type:'STRING'},level:{type:'STRING',enum:['◎','○','△','×']},note:{type:'STRING'}},required:['scene','level','note']}},constraints:{type:'ARRAY',items:{type:'STRING'}},cost:{type:'STRING',enum:['小','中','大']},risk:{type:'STRING'}},required:['label','desc','customerDesc','text','fit','constraints','cost','risk']}}},required:['split','wait','sum','note','open','options']});
+ const opts=(r.options||[]).slice(0,4).map((o,i)=>({id:'ABCD'[i],l:o.label,d:o.desc,c:o.customerDesc,text:o.text||'',fit:(o.fit||[]).map(f=>({s:f.scene,lv:f.level,n:f.note})),cons:(o.constraints||[]).filter(conById),cost:o.cost,risk:o.risk}));
+ const split=!!r.split&&opts.length>=2;
+ return{src:'gemini',split,wait:!split&&!!r.wait,sum:split?'':(r.sum||''),note:r.note||'',open:r.open||[],opts:split?opts:[]}}
+
+/* ---------- AI: settled topics -> spec draft in one go ---------- */
+const openNote=t=>{const st=stOf(t);return t.pick&&!t.pick.text?'今回は見送り':st==='split'?'意見が割れていて、選択肢を比較中':st==='gathering'?((t.org&&t.org.open&&t.org.open[0])||'材料を集めている途中'):t.kind==='judge'?'企画の判断待ち':`${ROLES[t.to].n}の回答待ち`};
+function mockDraft(){
+ const prev=lastSpec(),items=[],open=[];
+ for(const t of S.topics){const st=statement(t);
+  if(st)items.push({id:'it-'+t.id,tid:t.id,sec:t.sec,t:st,basis:st,vis:t.vis});
+  else{const pi=prev&&prev.items.find(i=>i.tid===t.id);if(pi)items.push(clone(pi));open.push({tid:t.id,t:t.t,note:openNote(t)})}}
+ return{items,open,src:'mock'}}
+async function aiDraft(){
+ const ready=S.topics.filter(t=>statement(t)),prev=lastSpec();
+ const r=await gemini(`${HEAD}
+議論でまとまった論点から、仕様書のドラフトを一括で作ってください。
+- items：まとまった論点ごとに1つ。text は仕様書の文体で1〜2文。まとまった内容にない機能や数値を足さない。園や会社の名前は書かない。
+- open：まとまっていない論点ごとに、何が足りないかを短く。
+
+テーマ：「${S.theme?S.theme.t:''}」
+まとまった論点：
+${ready.map(t=>`[${t.id}] ${t.sec}／${t.t}：${statement(t)}`).join('\n')}
+まとまっていない論点：
+${S.topics.filter(t=>!statement(t)).map(t=>`[${t.id}] ${t.t}（${STL[stOf(t)]}）`).join('\n')||'なし'}
+${prev?`前の版 v0.${prev.v}：\n${prev.items.map(i=>`[${i.tid}] ${i.t}`).join('\n')}`:''}`,{type:'OBJECT',properties:{items:{type:'ARRAY',items:{type:'OBJECT',properties:{topicId:{type:'STRING'},text:{type:'STRING'}},required:['topicId','text']}},open:{type:'ARRAY',items:{type:'OBJECT',properties:{topicId:{type:'STRING'},note:{type:'STRING'}},required:['topicId','note']}}},required:['items','open']});
+ const base=mockDraft();
+ base.items.forEach(i=>{const x=(r.items||[]).find(y=>y.topicId===i.tid);const t=topicById(i.tid);if(x&&x.text&&t&&statement(t)===i.basis)i.t=x.text});
+ base.open.forEach(o=>{const x=(r.open||[]).find(y=>y.topicId===o.tid);if(x&&x.note)o.note=x.note});
+ base.src='gemini';return base}
+
+/* ---------- actions ---------- */
+async function genSkel(){
+ if(U.sthink)return;const th=(U.theme||'').trim();
+ if(!th){const el=$('#theme-t');el&&el.focus();return}
+ U.sthink=true;U.serr='';S.theme={t:th,at:now()};render();let sk=null,src='mock';
+ if(S.demo&&th===DEMO.theme){await sleep(900);sk=SKEL_DEMO();src='script'}
+ else if(useG()){try{sk=await aiSkeleton(th);src='gemini'}catch(e){U.serr='Geminiの応答を使えませんでした：'+netMsg(e)+'。代わりに模擬の骨組みを表示しています。'}}
+ if(!sk){await sleep(900);sk=mockSkeleton(th)}
+ S.skel=sk;S.skelSrc=src;S.stage='skeleton';U.sthink=false;save();render();gCheck();
+}
+function startDiscuss(){
+ const sk=(S.skel||[]).filter(x=>(x.t||'').trim());if(!sk.length)return;
+ S.topics=sk.map((x,i)=>({id:'T'+(i+1),sec:(x.sec||'その他').trim()||'その他',t:x.t.trim(),q:(x.q||'').trim(),to:x.kind==='judge'?'planning':x.to,kind:x.kind,vis:x.vis,kw:x.kw||[],why:x.why||'',notes:[],org:null,pick:null}));
+ S.skel=null;S.stage='discuss';
+ S.hist.push({id:'h'+(++S.n),k:'start',at:now(),title:`テーマと論点の骨組み（${S.topics.length}件）を決めて、議論を始めた`});
+ if(S.demo&&S.theme&&S.theme.t===DEMO.theme)seedDemoNotes();
+ U.msg=`論点 ${S.topics.length}件を、答えを持っている人の画面に届けました。`;save();render();gCheck();
+}
+function seedDemoNotes(){
+ for(const[tid,list]of Object.entries(SEEDN())){const t=topicById(tid);if(!t)continue;
+  list.forEach(x=>t.notes.push(Object.assign({id:'n'+(++S.n),org:'',who:ROLES[x.by].who,checks:[],why:'',pub:'',src:'script',seed:true},x)))}
+ for(const[tid,o]of Object.entries(ORG_SEED())){const t=topicById(tid);if(t)t.org=Object.assign({src:'script',at:now(),split:false,wait:false,opts:[],open:[]},o)}}
+const demoTr=(t,role)=>S.demo&&role==='customer'&&t===DEMO.cust?Object.assign(clone(DEMO_TR.cust),{demo:true}):S.demo&&role==='dev'&&t===DEMO.dev?Object.assign(clone(DEMO_TR.dev),{demo:true}):null;
+async function translate(){
+ if(U.think)return;const role=S.role,t=(U.compose[role]||'').trim();
+ if(!t){const el=$('#ctext');if(el){el.focus();el.placeholder='まず、ここに普段の言葉で書いてください'}return}
+ U.think=true;U.draft=null;U.err='';render();let d=demoTr(t,role);const tid=U.ctopic[role]||'auto';
+ if(d)await sleep(900);
+ else if(useG()){try{d=await aiTranslate(t,role,tid)}catch(e){U.err='Geminiの応答を使えませんでした：'+netMsg(e)+'。代わりに模擬の応答を表示しています。'}}
+ if(!d){await sleep(700);d=mockTranslate(t,role,tid)}
+ U.think=false;U.draft=Object.assign(d,{raw:t,by:role,vis:role==='customer'?ORG:U.cvis,pub:''});render();gCheck();
+ const el=$('#draft');el&&el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+}
+function submitDraft(){
+ const d=U.draft;if(!d)return;let t=d.tid&&d.tid!=='new'?topicById(d.tid):null;
+ if(!t){const k=S.topics.reduce((a,x)=>Math.max(a,+x.id.slice(1)||0),0)+1;
+  t={id:'T'+k,sec:'その他',t:(d.newTitle||d.gist).slice(0,24),q:'（書き込みから、AIが新しい論点として追加しました）',to:'planning',kind:'judge',vis:d.by==='customer'||d.vis==='shared'?'shared':'internal',kw:[],why:'',notes:[],org:null,pick:null};S.topics.push(t)}
+ t.notes.push({id:'n'+(++S.n),by:d.by,org:d.by==='customer'?ORG:'',who:ROLES[d.by].who,at:now(),raw:d.raw,vis:d.vis,gist:(d.gist||'').trim(),kind:d.kind,why:(d.why||'').trim(),checks:d.checks||[],pub:(d.pub||'').trim(),src:d.src,demo:!!d.demo});
+ t.pick=null;delete U.picks[t.id];U.draft=null;U.compose[d.by]='';U.ctopic[d.by]='auto';
+ U.msg=`「${t.t}」に書き込みました。AIが、この論点に集まった声を整理し直しています。`;save();render();gCheck();organize(t);
+}
+async function organize(t){
+ if(U.pend[t.id])return;U.pend[t.id]=true;U.oerr='';render();let o=null;
+ if(S.demo&&t.id==='T4'&&t.notes.every(n=>n.seed||n.demo)){await sleep(900);o=T4ORG(t.notes.some(n=>n.by==='dev'))}
+ else if(useG()){try{o=await aiOrganize(t)}catch(e){U.oerr='Geminiで論点を整理できませんでした：'+netMsg(e)+'。模擬の整理を表示しています。'}}
+ if(!o){await sleep(700);o=mockOrganize(t)}
+ t.org=Object.assign(o,{at:now()});delete U.pend[t.id];save();render();gCheck();
+}
+function pick(tid){
+ const t=topicById(tid),f=U.picks[tid];if(!t||!f||!t.org)return;const o=t.org.opts.find(x=>x.id===f.opt);if(!o)return;
+ t.pick={opt:o.id,l:o.l,text:String(f.text??o.text).trim(),pub:(f.pub||'').trim(),memo:(f.memo||'').trim(),at:now()};
+ S.hist.push({id:'h'+(++S.n),k:'pick',tid,at:now(),title:`「${t.t}」の方向を決めた`,opt:`案${o.id}「${o.l}」`,pub:t.pick.pub,memo:t.pick.memo});
+ delete U.picks[tid];U.msg=`「${t.t}」の方向を決めました。仕様書のドラフトに入る材料になります。`;save();render();gCheck();
+}
+async function genDraft(){
+ if(U.dthink)return;U.dthink=true;U.derr='';render();let d=null;
+ if(useG()&&!(S.demo&&!S.specs.length)){try{d=await aiDraft()}catch(e){U.derr='Geminiでドラフトを作れませんでした：'+netMsg(e)+'。模擬のドラフトを表示しています。'}}
+ if(!d){await sleep(1000);d=mockDraft()}
+ S.draft=Object.assign(d,{v:S.specs.length+1,at:now()});U.dr={t:{},rm:{}};U.dthink=false;save();render();gCheck();go('draftrev');
+}
+function approve(){
+ const d=S.draft;if(!d)return;const prev=lastSpec();
+ const items=d.items.filter(i=>!U.dr.rm[i.id]).map(i=>Object.assign(clone(i),{t:String(U.dr.t[i.id]??i.t).trim()})).filter(i=>i.t);
+ const ch=[];items.forEach(i=>{const p=prev&&prev.items.find(x=>x.id===i.id);if(!p)ch.push({id:i.id,k:'add',b:null,a:i.t,vis:i.vis});else if(p.t!==i.t)ch.push({id:i.id,k:'mod',b:p.t,a:i.t,vis:i.vis})});
+ if(prev)prev.items.forEach(p=>{if(!items.some(i=>i.id===p.id))ch.push({id:p.id,k:'del',b:p.t,a:null,vis:p.vis})});
+ S.specs.push({v:d.v,at:now(),items,open:d.open});
+ S.hist.push({id:'h'+(++S.n),k:'spec',v:d.v,at:now(),title:`仕様書 v0.${d.v} を承認`,ch,pub:U.apr.pub.trim(),memo:U.apr.memo.trim(),open:d.open});
+ S.draft=null;U.apr={pub:'',memo:''};U.dr={t:{},rm:{}};U.cmp=null;U.msg=`仕様書 v0.${d.v} を承認しました。それぞれの画面に返っています。`;save();render();gCheck();
+}
+function addTopic(){
+ const f=U.nt,t=(f.t||'').trim();if(!t){const el=$('#nt-t');el&&el.focus();return}
+ const[kind,to]=(f.to||'fact:customer').split(':');const k=S.topics.reduce((a,x)=>Math.max(a,+x.id.slice(1)||0),0)+1;
+ S.topics.push({id:'T'+k,sec:(f.sec||'その他').trim()||'その他',t,q:(f.q||'').trim()||t,to,kind,vis:f.vis||'shared',kw:[],why:'企画が追加',notes:[],org:null,pick:null});
+ U.nt={};U.msg=`論点「${t}」を足し、${ROLES[to].n}の画面に届けました。`;save();render();
+}
+function addCon(){
+ const f=U.ncon,t=(f.t||'').trim(),d=(f.d||'').trim();if(!t||!d)return;
+ const kw=(f.kw||'').split(/[、,\s]+/).map(x=>x.trim()).filter(Boolean);
+ const c={id:'C'+(S.cons.length+1),t,d,kw:kw.length?kw:[t],vd:f.vd||'条件付き',vis:f.vis||'shared'};S.cons.push(c);
+ let hit=0;S.topics.forEach(tp=>tp.notes.forEach(n=>{if(c.kw.some(k=>(n.raw+n.gist).includes(k))&&!(n.checks||[]).some(x=>x.cid===c.id)){(n.checks=n.checks||[]).push({cid:c.id,verdict:c.vd,note:c.d,isNew:true});hit++}}));
+ U.ncon={};U.msg=`制約 ${c.id} を台帳に足し、これまでの書き込みと照合しました。触れる書き込み：${hit}件。`;save();render();
+}
+function go(id){requestAnimationFrame(()=>{const el=document.getElementById(id);if(el){el.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2400)}})}
+function goTopic(id){U.tab='board';renderProps();go('tp-'+id)}
+
+/* ---------- guided demo ---------- */
+const dn=role=>{const t=topicById('T4');return t&&t.notes.find(n=>n.demo&&n.by===role)};
+const T4=()=>topicById('T4')||{notes:[],org:null};
+const STEPS=[
+ {role:'planning',tab:'mine',t:'白紙から始める：企画がテーマを1行書く',d:'仕様書はまだ空っぽです。企画がやりたいことを1行で書くと、AIが「決めるべき論点」の骨組みを出します。入力済みの文のまま「AIで論点の骨組みを出す」を押してください。',pt:'いきなり仕様を書かず、先に「何を決めればいいか」をそろえます。',tg:()=>'#btn-skel',enter(){S.demo=true;if(S.stage==='theme')U.theme=DEMO.theme},done:()=>S.stage!=='theme',auto:genSkel,autoNext:true},
+ {role:'planning',tab:'mine',t:'論点の骨組みを確かめて、議論を始める',d:'AIが7つの論点を出し、それぞれ「誰に聞けば答えが出るか」を振り分けました。事実確認はお客様・営業・開発へ、判断は企画へ。料金のような社内の論点は「社内のみ」です。直せますが、このまま「この骨組みで議論を始める」を押してください。',pt:'論点ごとに、答えを持っている人へ直接届きます。伝言の往復がなくなります。',tg:()=>'#skel',done:()=>S.stage==='discuss',auto:startDiscuss},
+ {role:'customer',tab:'mine',t:'お客様が、自分の画面で答える',d:'お客様（A園）の画面に、聞きたい論点が届いています。他の園や営業・開発の書き込みも集まり始めました。「保護者にいつ・どう見せるか」への答えを、普段の言葉で入れてあります。「AIで要件の言葉にする」を押してください。',pt:'仕様の言葉を知らなくてかまいません。いつもの言葉で書きます。',tg:()=>'#btn-translate',enter(){if(!dn('customer')&&!U.draft){U.ctopic.customer='T4';U.compose.customer=DEMO.cust}},done:()=>!!(U.draft&&U.draft.demo)||!!dn('customer'),auto:translate,autoNext:true},
+ {role:'customer',tab:'mine',t:'AIが要件の言葉にして、制約と照合する',d:'普段の言葉が「要件の言葉」になり、技術制約の台帳と照合されました（他の子の写り込みは自動で判定できない、など）。確かめて「この内容で出す」を押してください。',pt:'技術制約の後出しを防ぎます。書いたその場で、関係する制約が見えます。',tg:()=>'#draft',done:()=>!!dn('customer'),auto:submitDraft},
+ {role:'dev',tab:'mine',t:'開発が、同じ論点に技術の前提を書く',d:'開発も自分の画面から、同じ論点に前提を書きます。入力済みです。「AIで要件の言葉にする」→「この内容で出す」と進めてください。声が集まるたびに、AIがその論点を整理し直します。',pt:'開発は、聞かれるのを待たずに前提を出せます。',tg:()=>U.draft?'#draft':'#composer',enter(){if(!dn('dev')&&!U.draft){U.ctopic.dev='T4';U.compose.dev=DEMO.dev}},done:()=>!!dn('dev')&&!!T4().org&&T4().org.opts.length>=3,async auto(){if(!U.draft&&!dn('dev'))await translate();if(U.draft)submitDraft()}},
+ {role:'planning',tab:'board',t:'深い議論：割れた論点を、選択肢で比べる',d:'「保護者にいつ・どう見せるか」は、目的の違う声で割れました。AIが案A〜Cにして、声ごとの満たし方・触れる制約・開発規模・リスクで並べています。案Cと説明文を入れてあります。「この方向で決める」を押してください。',pt:'事実は片付き、本質の論点だけが選択肢の比較として残っています。ここが深い議論です。',tg:()=>'#opts-T4',enter(){if(!T4().pick)U.picks.T4={opt:'C',pub:DEMO.pickPub,memo:DEMO.pickMemo}},done:()=>!!T4().pick,auto(){pick('T4')}},
+ {role:'planning',tab:'mine',t:'まとまったら、仕様書を一括でドラフトする',d:'論点マップでは、7件のうち5件が「まとまった」になりました。「仕様書ドラフトを一括で作る」を押すと、AIがまとまった論点だけを仕様の文にし、残りを未決事項に回します。',pt:'議論の途中では仕様を書きません。まとまった分だけを、まとめて仕様にします。',tg:()=>'#btn-draft',done:()=>!!S.draft||S.specs.length>0,auto:genDraft,autoNext:true},
+ {role:'planning',tab:'mine',t:'企画がドラフトを確かめて、承認する',d:'仕様書の列にドラフト v0.1 が出ました。各行に、どの論点・誰の声から来たかが付いています。文は直せます。お客様への説明は入力済みです。「承認して v0.1 にする」を押してください。',pt:'仕様の1行1行が、議論のどこから来たかをたどれます。',tg:()=>'#draftrev',enter(){if(!U.apr.pub)U.apr={pub:DEMO.apPub,memo:DEMO.apMemo}},done:()=>S.specs.length>0,auto:approve},
+ {role:'customer',tab:'mine',t:'仕様が、お客様の画面に返る',d:'お客様の画面に戻りました。自分の言葉が仕様のどの行になったか、どの案が選ばれ、なぜかが見えます。他の園の原文、営業の社内情報、料金の論点、社内メモは表示されません。',pt:'白紙から、全員の声が仕様 v0.1 になりました。',tg:()=>'#reflect'}];
+function gEnter(){const st=STEPS[U.guide];S.role=st.role;U.tab=st.tab;U.gdone=false;U.msg='';st.enter&&st.enter();save();render();
+ requestAnimationFrame(()=>{try{const el=$(st.tg());if(el)el.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'})}catch(e){}})}
+function gCheck(){if(U.guide<0)return;const st=STEPS[U.guide];if(st.done&&st.done()&&!U.gdone){U.gdone=true;if(st.autoNext){U.guide++;gEnter()}else render()}}
+function gNext(){if(U.guide>=STEPS.length-1){U.guide=-1;U.fin=true;render();if(MODE==='self')openSummary();return}U.guide++;gEnter()}
+function gKey(){const st=STEPS[U.guide];if(!st.done||U.gdone)gNext();else st.auto()}
+
+/* ---------- render: header + guide ---------- */
+function renderRoles(){
+ const ch=$('#aichip');ch.textContent=useG()?'AI：Gemini':'AI：模擬';ch.className='aichip'+(useG()?' on':'');$('#mode').value=MODE;document.body.classList.toggle('pres',MODE==='pres');
+ $('#roles').innerHTML='<span class="lab">表示する立場（デモ用）</span>'+Object.entries(ROLES).map(([k,r])=>{const n=qCount(k);return`<button data-role="${k}" aria-pressed="${S.role===k}">${r.n}<small>${esc(r.who)}</small>${n?`<span class="badge" aria-label="あなたに聞きたい論点${n}件">${n}</span>`:''}</button>`}).join('');
+}
+function renderGuide(){
+ const g=$('#guide');
+ if(U.guide<0){g.innerHTML=`<div class="gb"><b>${U.fin?'デモはここまでです。':'白紙から、議論で仕様をつくるプロトタイプです。'}</b><p>${U.fin?'続けて、好きな立場で書き込んでみてください（例：お客様として「散歩先でも写真を送りたい」と書くと、園外からの送信の制約に触れると分かります。営業として「記録をいつまで残すか」に答えて、もう一度ドラフトを作ると v0.2 の赤入れが出ます）。':'企画がテーマを1行書くと、AIが決めるべき論点を出します。お客様・営業・開発は、それぞれの画面で普段の言葉で答えます。AIは答えを要件の言葉にして技術制約と照合し、割れた論点を選択肢にします。まとまったら、仕様書を一括でドラフトします。AIの応答は模擬です（AI設定から自分のGemini APIキーにも切り替えられます）。'}</p></div><div class="gact"><button class="pri" data-g="start">${U.fin?'もう一度デモを見る':'デモを始める（約3分）'}</button></div>`;return}
+ const st=STEPS[U.guide],i=U.guide,can=!st.done||U.gdone;
+ g.innerHTML=`<div class="dots" aria-hidden="true">${STEPS.map((_,k)=>`<i class="${k<i?'ok':k===i?'on':''}"></i>`).join('')}</div>
+ <div class="gb"><b>${i+1}/${STEPS.length}　${esc(st.t)}　<span class="rc r-${st.role}">${ROLES[st.role].n}の画面</span></b><p>${esc(st.d)}</p>${MODE==='self'?`<div class="pt">ここがポイント：${esc(st.pt)}</div>`:'<p class="note">→キー・スペース・PageDown（プレゼンター用リモコン）で進めます</p>'}</div>
+ <div class="gact">${can?`<button class="pri" data-g="next">${i===STEPS.length-1?'デモを終えて自由に試す':U.gdone?'できました。次へ':'次へ'}</button>`:`<button data-g="auto">代わりに操作する</button>`}<button data-g="end">終了</button></div>`;
+}
+
+/* ---------- render: spec column ---------- */
+function progHtml(){const ts=S.topics.filter(seeTopic);return`<div class="prog" aria-label="論点の状態">${LANES.map(k=>`<span class="pg s-${k}"><b>${ts.filter(t=>stOf(t)===k).length}</b> ${STL[k]}</span>`).join('')}</div>`}
+function outline(){
+ if(S.stage==='theme')return`<div class="emptyspec"><p><b>まだ何もありません。</b></p><p>企画がテーマを1行書くと、AIが「決めるべき論点」の骨組みを出します。仕様は、議論がまとまってから一括で作ります。</p></div>`;
+ if(S.stage==='skeleton')return`<div class="emptyspec"><p><b>企画が、論点の骨組みを確かめています。</b></p></div>`;
+ const secs=secOrder();
+ return`<p class="note" style="margin-top:0">仕様はまだありません。下は「仕様になる予定の論点」です。まとまった論点は、そのまま仕様の材料になります。議論がまとまったら、企画がAIで仕様書を一括でドラフトします。</p>`+secs.map((s,si)=>{const ts=S.topics.filter(t=>t.sec===s&&seeTopic(t));if(!ts.length)return'';
+  return`<section class="sec"><h3><span class="no">${si+1}</span>${esc(s)}</h3><ul class="ol">${ts.map(t=>{const st=stOf(t),sm=statement(t);return`<li class="oli"><div class="ph"><b>${esc(t.t)}</b><span class="st s-${st}">${STL[st]}</span></div>${sm?`<div class="pre">${esc(scrub(sm))}</div>`:''}<button class="chip" data-gotp="${t.id}">論点を見る</button></li>`}).join('')}</ul></section>`}).join('')}
+function specBody(sp,base){
+ const bs=base?specAt(base):null,{m,secs}=numbering(sp);let h='';
+ secs.forEach((s,si)=>{const its=sp.items.filter(i=>i.sec===s&&seeVis(i.vis));
+  const removed=bs?bs.items.filter(i=>i.sec===s&&seeVis(i.vis)&&!sp.items.some(x=>x.id===i.id)):[];
+  const pend=S.topics.filter(t=>t.sec===s&&seeTopic(t)&&stOf(t)!=='spec');
+  if(!its.length&&!removed.length&&!pend.length)return;
+  h+=`<section class="sec"><h3><span class="no">${si+1}</span>${esc(s)}</h3><ol>`;
+  its.forEach(i=>{const p=bs&&bs.items.find(x=>x.id===i.id),old=p?p.t:null,changed=!!bs&&old!==i.t,t=topicById(i.tid);
+   h+=`<li class="item${changed?' chg':''}${i.vis==='internal'?' int':''}" id="item-${i.id}"><span class="ino">${m[i.id]}</span><div>${changed?dHtml(old,i.t):esc(scrub(i.t))}</div><div class="chips">${t?`<button class="chip" data-gotp="${t.id}">論点：${esc(t.t)}</button>`:''}${consFor(i.t).filter(c=>seeVis(c.vis)).map(c=>`<button class="chip c" data-con="${c.id}">制約 ${c.id}</button>`).join('')}<button class="chip" data-trace="${i.id}">経緯</button>${i.vis==='internal'?'<span class="chip lock">社内のみ</span>':''}${changed?`<span class="chip">v0.${base}から${old==null?'追加':'変更'}</span>`:''}</div></li>`});
+  removed.forEach(i=>{h+=`<li class="item chg"><span class="ino">—</span><div>${dHtml(i.t,null)}</div><div class="chips"><span class="chip">v0.${base}から削除</span></div></li>`});
+  h+='</ol>';
+  if(pend.length)h+=`<div class="chips pend">${pend.map(t=>`<button class="chip p" data-gotp="${t.id}">検討中：${esc(t.t)}・${STL[stOf(t)]}</button>`).join('')}</div>`;
+  h+='</section>'});
+ const op=(sp.open||[]).filter(o=>seeTopic(topicById(o.tid)));
+ h+=`<section class="sec issues"><h3>未決事項（v0.${sp.v} の時点）</h3>${op.length?`<ul>${op.map(o=>`<li>${esc(o.t)} <span class="note">— ${esc(scrub(o.note))}</span></li>`).join('')}</ul>`:'<p class="empty">なし</p>'}</section>`;
+ return h}
+function draftReview(){
+ const d=S.draft,prev=lastSpec(),{m,secs}=numbering({items:d.items});
+ let h=`<section class="draftrev" id="draftrev"><h3>ドラフト <span class="ver">v0.${d.v}</span>（未承認）</h3><div class="ailbl">議論から一括で作成（${srcLabel(d.src)}）</div><p class="note">まとまった論点だけを仕様の文にし、割れている・答え待ちの論点は未決事項に回しました。各行は、どの論点・誰の声から来たかをたどれます。直してから承認してください。${prev?`赤入れは v0.${prev.v} との差分です。`:''}</p>${U.derr?`<p class="warn">${esc(U.derr)}</p>`:''}`;
+ secs.forEach((s,si)=>{const its=d.items.filter(i=>i.sec===s);const rem=prev?prev.items.filter(p=>p.sec===s&&!d.items.some(i=>i.id===p.id)):[];if(!its.length&&!rem.length)return;
+  h+=`<section class="sec"><h3><span class="no">${si+1}</span>${esc(s)}</h3><ol>`;
+  its.forEach(i=>{const cur=U.dr.t[i.id]??i.t,rm=!!U.dr.rm[i.id],p=prev&&prev.items.find(x=>x.id===i.id),t=topicById(i.tid);
+   const voices=t?[...new Set(t.notes.map(n=>n.by))]:[];
+   h+=`<li class="item${rm?' rmv':''}" id="dri-${i.id}"><span class="ino">${m[i.id]||''}</span><div>${prev?(p&&p.t===cur?'<span class="note">v0.'+prev.v+'から変更なし</span>':dHtml(p?p.t:null,cur)):''}<textarea rows="2" data-dri="${i.id}" aria-label="${m[i.id]||''} の文">${esc(cur)}</textarea></div><div class="chips">${t?`<button class="chip" data-gotp="${t.id}">論点：${esc(t.t)}</button>`:''}${voices.map(b=>`<span class="rc r-${b}">${ROLES[b].n}</span>`).join('')}${t&&t.pick?`<span class="chip">案${t.pick.opt}を採用</span>`:''}${i.vis==='internal'?'<span class="chip lock">社内のみ</span>':''}<label class="chip"><input type="checkbox" data-drm="${i.id}"${rm?' checked':''}> この行を入れない</label></div></li>`});
+  rem.forEach(p=>{h+=`<li class="item chg"><span class="ino">—</span><div>${dHtml(p.t,null)}</div><div class="chips"><span class="chip">v0.${prev.v}から削除</span></div></li>`});
+  h+='</ol></section>'});
+ h+=`<section class="sec issues"><h3>未決事項</h3>${d.open.length?`<ul>${d.open.map(o=>`<li>${esc(o.t)} <span class="note">— ${esc(o.note)}</span>${(topicById(o.tid)||{}).vis==='internal'?' <span class="lockb">社内のみ</span>':''}</li>`).join('')}</ul>`:'<p class="empty">なし</p>'}</section>`;
+ h+=`<div class="form"><label class="f" for="ap-pub">お客様への説明（お客様の画面に出ます）</label><textarea id="ap-pub" rows="2" data-ap="pub">${esc(U.apr.pub)}</textarea><label class="f" for="ap-memo">社内メモ（お客様には出ません）</label><textarea id="ap-memo" rows="1" data-ap="memo">${esc(U.apr.memo)}</textarea><div class="row"><button class="pri" id="btn-approve">承認して v0.${d.v} にする</button><button id="btn-redraft"${U.dthink?' disabled':''}>作り直す</button><button id="btn-drop">破棄</button></div></div></section>`;
+ return h}
+function renderSpec(){
+ const sp=lastSpec(),rev=S.draft&&S.role==='planning';let base=0;
+ let h=`<div class="colhead"><h2>仕様書 <span class="ver">${sp?'v0.'+sp.v:'白紙'}</span></h2>`;
+ if(sp&&sp.v>1&&!rev){base=U.cmp===null?sp.v-1:U.cmp;h+=`<label class="r">赤入れ<select id="cmp"><option value="0"${base===0?' selected':''}>表示しない</option>${S.specs.filter(x=>x.v<sp.v).reverse().map(x=>`<option value="${x.v}"${x.v===base?' selected':''}>v0.${x.v} からの変更</option>`).join('')}</select></label>`}
+ h+='</div>';
+ if(S.theme)h+=`<div class="theme"><span class="lbl">テーマ（企画）</span>${esc(S.theme.t)}</div>`;
+ if(S.stage==='discuss')h+=progHtml();
+ if(rev)h+=U.dthink?'<p class="think">AIがドラフトを作り直しています</p>':draftReview();
+ else{if(S.draft)h+=`<p class="banner">企画がドラフト v0.${S.draft.v} を確認しています。</p>`;h+=sp?specBody(sp,base):outline()}
+ $('#col-spec').innerHTML=h;
+}
+
+/* ---------- render: desks ---------- */
+const PH={customer:'例：写真はその日のうちに保護者に見せたい。お迎えのときに話題にしてほしいので。',sales:'例：ほとんどの園が、卒園まで記録を残したいと言っている。',planning:'例：最初の版は0〜2歳クラスに絞りたい。',dev:'例：散歩先からは送れない。端末にモバイル回線が入っていないため。'};
+const aiNote=()=>`<p class="note" style="margin:6px 0 0">${useG()?`AI：Gemini（${esc(AI.model)}）に接続しています。入力内容はGoogleのAPIに送信されます。架空の内容で試してください。`:'AIの応答は模擬です（ブラウザ内の決まった処理で作成し、外部には送信しません）。'}${U.guide>=0?'デモ中は台本の応答を使います。':''}</p>`;
+function banner(){return cust()?`<div class="banner c">お客様（A園）の画面です。A園向けに公開された内容だけを表示しています。他の園の原文、社内のみの論点・回答・メモは表示されません。<b>立場の切り替えはデモ用で、実際のアクセス制御ではありません。</b></div>`:`<div class="banner">${ROLES[S.role].n}の画面です（${esc(ROLES[S.role].who)}）。社内のみの情報も表示しています。</div>`}
+function checksHtml(list){const l=(list||[]).filter(c=>seeCon(c.cid));return l.length?`<ul class="cons">${l.map(c=>`<li><span class="vd v-${esc(c.verdict)}">${esc(c.verdict)}</span><div><button class="chip c" data-con="${c.cid}">${c.cid}</button> <b>${esc(conById(c.cid).t)}</b>${c.isNew?' <span class="tag">あとから台帳に追加</span>':''}<br><span class="note">${esc(c.note)}</span></div></li>`).join('')}</ul>`:'<p class="empty" style="margin:2px 0">台帳の制約には触れていません</p>'}
+function themeHtml(){return`<section class="card" id="themebox"><h3>テーマを1行で</h3><p class="note" style="margin-top:0">仕様はまだ白紙です。やりたいことを1行で書くと、AIが「決めるべき論点」の骨組みを出します。</p><textarea id="theme-t" rows="2" aria-label="テーマ" placeholder="例：${esc(DEMO.theme)}">${esc(U.theme)}</textarea><div class="row"><button class="pri" id="btn-skel"${U.sthink?' disabled':''}>AIで論点の骨組みを出す</button></div>${aiNote()}${U.serr?`<p class="warn">${esc(U.serr)}</p>`:''}${U.sthink?`<p class="think">AI（${aiName()}）が、決めるべき論点を洗い出しています</p>`:''}</section>`}
+const TO_OPTS=[['fact:customer','事実確認 → お客様'],['fact:sales','事実確認 → 営業'],['fact:dev','事実確認 → 開発'],['judge:planning','判断 → 企画']];
+function skelHtml(){
+ const rows=S.skel.map((x,i)=>`<div class="skrow"><div class="skh"><span class="no">${i+1}</span><input type="text" class="sksec" data-skf="${i}:sec" value="${esc(x.sec)}" aria-label="${i+1}の章"><input type="text" class="skt" data-skf="${i}:t" value="${esc(x.t)}" aria-label="${i+1}の論点"><button class="chip" data-skdel="${i}" aria-label="論点${i+1}を消す">消す</button></div><textarea rows="2" data-skf="${i}:q" aria-label="${i+1}で聞くこと">${esc(x.q)}</textarea><div class="row" style="margin-top:4px"><select data-skf="${i}:to" aria-label="${i+1}を誰に聞くか">${TO_OPTS.map(([v,l])=>`<option value="${v}"${(x.kind==='judge'?'judge:planning':'fact:'+x.to)===v?' selected':''}>${l}</option>`).join('')}</select><select data-skf="${i}:vis" aria-label="${i+1}の公開範囲"><option value="shared">お客様にも公開</option><option value="internal"${x.vis==='internal'?' selected':''}>社内のみ</option></select>${x.why?`<span class="note">なぜ先に：${esc(x.why)}</span>`:''}</div></div>`).join('');
+ return`<section class="card" id="skel"><h3>論点の骨組み <span class="ailbl">${srcLabel(S.skelSrc)}</span></h3><p class="note" style="margin-top:0">テーマ「${esc(S.theme.t)}」から、仕様を決めるために答えが必要な論点を出しました。誰に聞けば答えが出るかも振り分けています。直してから始めてください。</p>${U.serr?`<p class="warn">${esc(U.serr)}</p>`:''}${rows}<div class="row"><button id="btn-skadd">論点を足す</button><button class="pri" id="btn-start">この骨組みで議論を始める</button><button id="btn-reth">テーマから作り直す</button></div></section>`}
+function mapHtml(){
+ const ts=S.topics,cnt=k=>ts.filter(t=>stOf(t)===k).length,ready=cnt('agreed'),sp=lastSpec();
+ const kc=t=>`<button class="kc" data-gotp="${t.id}"><b>${esc(t.t)}</b>${t.kind==='fact'?`${ROLES[t.to].n}へ`:'企画が判断'}・声 ${t.notes.length}${U.pend[t.id]?'・整理中':''}${t.vis==='internal'?'・社内':''}</button>`;
+ return`<section class="card" id="map"><h3>論点マップ <span class="note">論点 ${ts.length}件</span></h3>
+ <div class="kpis"><div class="kpi"><b>${cnt('empty')+cnt('gathering')}</b><span>答え・材料待ち</span></div><div class="kpi"><b>${cnt('split')}</b><span>選択肢を比較中（深い議論）</span></div><div class="kpi"><b>${ready}</b><span>まとまった（未反映）</span></div><div class="kpi"><b>${cnt('spec')}</b><span>仕様に反映済み</span></div></div>
+ <div class="kan">${LANES.map(k=>{const l=ts.filter(t=>stOf(t)===k);return`<div class="lane${k==='split'?' deepl':''}"><h4><span>${STL[k]}</span><span>${l.length}</span></h4>${l.map(kc).join('')||'<p class="empty" style="font-size:13px;margin:0">なし</p>'}</div>`}).join('')}</div>
+ <div class="row"><button class="pri" id="btn-draft"${(!ready&&!S.draft)||U.dthink?' disabled':''}>${S.draft?'ドラフトを作り直す':'仕様書ドラフトを一括で作る'}</button><span class="note">${U.dthink?'AIが仕様書のドラフトを作っています…':S.draft?`ドラフト v0.${S.draft.v} を仕様書の列で確認中です。`:ready?`まとまった論点 ${ready}件を仕様の文にし、残りは未決事項に回します。${sp?`v0.${sp.v} との差分も出します。`:''}`:'まとまった論点ができると押せます。'}</span></div>
+ <details class="add"><summary>論点を足す</summary><label class="f" for="nt-t">論点</label><input type="text" id="nt-t" data-nt="t" value="${esc(U.nt.t||'')}" placeholder="例：アレルギー情報の扱い"><label class="f" for="nt-q">聞くこと</label><textarea id="nt-q" data-nt="q" rows="2">${esc(U.nt.q||'')}</textarea><div class="row"><input type="text" data-nt="sec" value="${esc(U.nt.sec||'')}" placeholder="章（例：記録する内容）" aria-label="章" style="width:auto;flex:1"><select data-nt="to" aria-label="誰に聞くか">${TO_OPTS.map(([v,l])=>`<option value="${v}"${(U.nt.to||'fact:customer')===v?' selected':''}>${l}</option>`).join('')}</select><select data-nt="vis" aria-label="公開範囲"><option value="shared">お客様にも公開</option><option value="internal"${U.nt.vis==='internal'?' selected':''}>社内のみ</option></select><button class="pri" id="nt-add">足す</button></div></details></section>`}
+function myQsHtml(){const qs=myQs(S.role);
+ return`<section class="card" id="myqs"><h3>あなたに聞きたい論点 <span class="note">${qs.length?`${qs.length}件。答えると、伝言を挟まずに論点が進みます`:'いまはありません'}</span></h3>${qs.map(t=>{const st=stOf(t),nv=t.notes.filter(n=>noteView(n)!=='none').length;return`<div class="qc mine" id="q-${t.id}"><div class="ph"><span class="tag">${esc(t.sec)}</span><b>${esc(t.t)}</b><span class="st s-${st}">${STL[st]}</span></div><p>${esc(t.q)}</p>${t.why?`<p class="note">なぜ聞くか：${esc(t.why)}</p>`:''}<div class="row" style="margin-top:4px"><button data-ask="${t.id}">この論点に書く</button><button class="chip" data-gotp="${t.id}">集まった声を見る（${nv}）</button></div></div>`}).join('')}</section>`}
+function composerHtml(){
+ const r=S.role,ct=U.compose[r]||'',tid=U.ctopic[r]||'auto',tops=S.topics.filter(seeTopic),d=U.draft;
+ let h=`<section class="card" id="composer"><h3>書き込む <span class="note">${esc(ROLES[r].lens)}の目で、普段の言葉で</span></h3><label class="f" for="ctopic">どの論点に</label><select id="ctopic"><option value="auto">AIにまかせる（合う論点を探す。なければ新しい論点にする）</option>${tops.map(t=>`<option value="${t.id}"${t.id===tid?' selected':''}>${esc(t.sec)}／${esc(t.t)}</option>`).join('')}</select>
+ <textarea id="ctext" rows="3" aria-label="書き込む内容" placeholder="${esc(PH[r])}" style="margin-top:8px">${esc(ct)}</textarea><div class="row">${cust()?'':`<select id="cvis" aria-label="公開範囲"><option value="shared"${U.cvis==='shared'?' selected':''}>お客様にも公開</option><option value="internal"${U.cvis==='internal'?' selected':''}>社内のみ</option></select>`}<button class="pri" id="btn-translate"${U.think?' disabled':''}>AIで要件の言葉にする</button></div>${aiNote()}${U.err?`<p class="warn">${esc(U.err)}</p>`:''}</section>`;
+ if(U.think)h+=`<section class="card"><p class="think">AI（${aiName()}）が、要件の言葉への言い換えと、技術制約との照合をしています</p></section>`;
+ if(d&&d.by===r){
+  h+=`<section class="card" id="draft"><h3>出す前の確認</h3><blockquote class="raw"><span class="lbl">あなたが書いた原文</span>${esc(d.raw)}</blockquote>
+  <div class="ai"><div class="ailbl">要件の言葉にしました（${srcLabel(d.src)}）— 直せます</div>
+  <label class="f" for="d-topic">どの論点に</label><select id="d-topic">${tops.map(t=>`<option value="${t.id}"${t.id===d.tid?' selected':''}>${esc(t.sec)}／${esc(t.t)}</option>`).join('')}<option value="new"${d.tid==='new'?' selected':''}>新しい論点にする${d.newTitle?'：'+esc(d.newTitle):''}</option></select>
+  <label class="f" for="d-gist">要件の言葉</label><textarea id="d-gist" rows="2">${esc(d.gist)}</textarea>
+  <div class="row"><label class="note" for="d-kind">種類</label><select id="d-kind">${KINDS.map(k=>`<option${k===d.kind?' selected':''}>${k}</option>`).join('')}</select></div>
+  <label class="f" for="d-why">理由</label><textarea id="d-why" rows="1">${esc(d.why)}</textarea>
+  <span class="lbl" style="margin-top:8px">技術制約との照合</span>${checksHtml(d.checks)}</div>
+  ${!cust()&&d.vis==='internal'?`<label class="f" for="d-pub">お客様向けの要約（任意。社内のみの書き込みでも、これだけはお客様に見せます）</label><textarea id="d-pub" rows="2">${esc(d.pub)}</textarea>`:''}
+  <div class="row"><button class="pri" id="btn-submit">この内容で出す</button><button id="btn-discard">やめる</button><span class="note">${cust()?'A園と提供側の担当者に共有されます。他の園に原文は表示されません。':d.vis==='internal'?'社内のみに共有されます。':'お客様にも公開されます。'}</span></div></section>`}
+ return h}
+function reflectHtml(){
+ const mine=S.topics.flatMap(t=>t.notes.filter(n=>n.org===ORG).map(n=>({t,n})));if(!mine.length)return'';
+ const sp=lastSpec(),nb=sp&&numbering(sp);
+ return`<section class="card reflect" id="reflect"><h3>あなたの声のゆくえ</h3>${mine.slice().reverse().map(({t,n})=>{const st=stOf(t),it=sp&&sp.items.find(i=>i.tid===t.id);
+  let b=st==='spec'&&it?`<p><span class="lbl">仕様書 v0.${sp.v} の ${nb.m[it.id]} になりました</span><b>${esc(scrub(it.t))}</b></p>`:`<p class="note">いまの状態：${STL[st]}${st==='split'?'（企画が選択肢を比べています）':''}</p>`;
+  if(t.pick)b+=`<p><span class="lbl">選ばれた方向</span>案${t.pick.opt}「${esc(scrub(t.pick.l))}」</p>${t.pick.pub?`<p><span class="lbl">理由</span>${esc(t.pick.pub)}</p>`:''}`;
+  const others=t.notes.filter(x=>x!==n&&noteView(x)!=='none').length;
+  return`<div class="tr${st==='spec'?'':' open'}"><div class="ph"><span class="tag">${esc(t.t)}</span><time>${esc(n.at)}</time><span class="st s-${st}">${STL[st]}</span></div><blockquote class="raw"><span class="lbl">あなたが書いたこと</span>${esc(n.raw)}</blockquote>${b}<p class="note">この論点には、ほかに${others}件の声が集まりました（他の園の原文は表示されません）。</p><div class="row" style="margin-top:2px">${it&&st==='spec'?`<button class="chip" data-trace="${it.id}">仕様の経緯を見る</button>`:''}<button class="chip" data-gotp="${t.id}">論点を見る</button></div></div>`}).join('')}</section>`}
+function consDesk(){const nc=U.ncon,L='display:block;font-size:13px;font-weight:700;margin:8px 0 3px';
+ return`<section class="card" id="cons"><h3>技術制約の台帳 <span class="note">書き込みは、この台帳と自動で照合されます</span></h3><ul class="cons">${S.cons.map(c=>{const n=S.topics.reduce((a,t)=>a+t.notes.filter(x=>(x.checks||[]).some(y=>y.cid===c.id)).length,0);return`<li><span class="vd v-${esc(c.vd)}">${esc(c.vd)}</span><div><button class="chip c" data-con="${c.id}">${c.id}</button> <b>${esc(c.t)}</b>${c.vis==='internal'?' <span class="lockb">社内のみ</span>':''}${n?` <span class="tag">書き込み ${n}件に関係</span>`:''}<br>${esc(c.d)}</div></li>`}).join('')}</ul>
+ <details class="add"><summary>制約を台帳に足す（これまでの書き込みと照合し直します）</summary><label for="nc-t" style="${L}">名前</label><input type="text" id="nc-t" data-nc="t" value="${esc(nc.t||'')}" placeholder="例：動画の長さ"><label for="nc-d" style="${L}">内容</label><textarea id="nc-d" data-nc="d" rows="2" placeholder="例：動画は30秒まで（変換の費用の都合）">${esc(nc.d||'')}</textarea><label for="nc-k" style="${L}">照合に使う言葉（読点区切り）</label><input type="text" id="nc-k" data-nc="kw" value="${esc(nc.kw||'')}" placeholder="例：動画、ムービー">
+ <div class="row"><select data-nc="vd" aria-label="既定の判定">${VERD.map(v=>`<option${(nc.vd||'条件付き')===v?' selected':''}>${v}</option>`).join('')}</select><select data-nc="vis" aria-label="公開範囲"><option value="shared">お客様にも公開</option><option value="internal"${nc.vis==='internal'?' selected':''}>社内のみ</option></select><button class="pri" id="nc-add">台帳に足す</button></div></details></section>`}
+function sitesDesk(){return`<section class="card" id="sites"><h3>園ごとの事情 <span class="lockb">社内のみ</span></h3><div class="scroll"><table class="sites"><thead><tr><th>園</th><th>年齢・人数</th><th>端末</th><th>通信</th><th>事情</th></tr></thead><tbody>${S.sites.map(x=>`<tr><td>${esc(x.org)}</td><td>${esc(x.age)}</td><td>${esc(x.dev)}</td><td>${esc(x.net)}</td><td>${esc(x.now)}</td></tr>`).join('')}</tbody></table></div><p class="note">答えるときの手がかりです。お客様の画面には出ません。他の園の名前を含む書き込みは「社内のみ」にし、お客様向けの要約を付けてください。</p></section>`}
+function deskHtml(){
+ const r=S.role;let h=banner();if(U.msg)h+=`<p class="banner"><span class="okt">${esc(U.msg)}</span></p>`;
+ if(S.stage!=='discuss'){
+  if(r==='planning')h+=S.stage==='theme'?themeHtml():skelHtml();
+  else h+=`<section class="card"><h3>まだ始まっていません</h3><p style="margin:0">企画がテーマと論点の骨組みを用意しています。始まると、あなたに聞きたい論点がここに届きます。</p></section>`;
+  if(r==='dev')h+=consDesk();if(r==='sales')h+=sitesDesk();return h}
+ if(r==='planning')h+=mapHtml();
+ if(r==='customer')h+=reflectHtml();
+ h+=myQsHtml()+composerHtml();
+ if(r==='dev')h+=consDesk();if(r==='sales')h+=sitesDesk();
+ return h}
+
+/* ---------- render: topic board ---------- */
+function noteHtml(n){
+ const v=noteView(n);if(v==='none')return'';
+ const head=`<div class="ph">${roleTag(n)}<b>${esc(whoOf(n))}</b><time>${esc(n.at)}</time>`;
+ if(v==='other')return`<div class="note-i">${head}</div><p class="hid">他の園の声です。原文と内容は公開されていません。</p></div>`;
+ if(v==='pub')return`<div class="note-i">${head}</div><p style="margin:4px 0"><span class="lbl">お客様向けの要約</span>${esc(scrub(n.pub))}</p></div>`;
+ return`<div class="note-i">${head}${!cust()?(n.vis==='internal'?'<span class="lockb">社内のみ</span>':n.vis!=='shared'?`<span class="tag">${esc(n.vis)}と社内に公開</span>`:''):''}<span class="kind kn">${esc(n.kind)}</span></div><blockquote class="raw">${esc(scrub(n.raw))}</blockquote><div class="gist"><span class="ailbl">要件の言葉（${srcLabel(n.src)}）</span>${esc(scrub(n.gist))}</div>${(n.checks||[]).filter(c=>seeCon(c.cid)).map(c=>`<button class="chip c" data-con="${c.cid}">${c.cid} ${esc(conById(c.cid).t)}：${esc(c.verdict)}</button>`).join(' ')}${!cust()&&n.pub?`<p class="note">お客様向けの要約：${esc(n.pub)}</p>`:''}</div>`}
+function pickForm(t){const f=U.picks[t.id];if(!f)return`<p class="note" style="margin-top:8px">案を選ぶと、決定のフォームが開きます。</p>`;
+ const o=t.org.opts.find(x=>x.id===f.opt);if(!o)return'';const text=f.text??o.text;
+ return`<div class="form" id="pf-${t.id}"><label class="f" for="pt-${t.id}">仕様に入れる文（ドラフトの材料になります。空なら未決事項に残します）</label><textarea id="pt-${t.id}" rows="2" data-pf="${t.id}" data-k="text">${esc(text)}</textarea><label class="f" for="pp-${t.id}">お客様への説明（お客様の画面に出ます）</label><textarea id="pp-${t.id}" rows="2" data-pf="${t.id}" data-k="pub">${esc(f.pub||'')}</textarea><label class="f" for="pm-${t.id}">社内メモ（お客様には出ません）</label><textarea id="pm-${t.id}" rows="1" data-pf="${t.id}" data-k="memo">${esc(f.memo||'')}</textarea><div class="row"><button class="pri" data-pickbtn="${t.id}">この方向で決める</button></div></div>`}
+function optsHtml(t){
+ const o=t.org,L=o.opts,P=S.role==='planning'&&!t.pick,f=U.picks[t.id];
+ const scenes=[...new Set(L.flatMap(x=>x.fit.map(y=>y.s)))];
+ let h=`<div class="scroll" id="opts-${t.id}"><table class="opts"><thead><tr><th class="rh">案</th>${L.map(x=>`<th class="${(f&&f.opt===x.id)||(t.pick&&t.pick.opt===x.id)?'sel':''}">${P?`<label><input type="radio" name="pk-${t.id}" data-pick="${t.id}" value="${x.id}"${f&&f.opt===x.id?' checked':''}> 案${x.id}</label>`:`案${x.id}`}<div>${esc(scrub(x.l))}</div></th>`).join('')}</tr></thead><tbody>
+ <tr><th class="rh">内容</th>${L.map(x=>`<td>${esc(scrub(cust()?(x.c||x.l):x.d))}</td>`).join('')}</tr>
+ ${scenes.map(s=>`<tr><th class="rh">${esc(scrub(s))}</th>${L.map(x=>{const y=x.fit.find(z=>z.s===s);return`<td>${y?`<span class="lv">${esc(y.lv)}</span>${cust()?'':esc(y.n)}`:'—'}</td>`}).join('')}</tr>`).join('')}
+ <tr><th class="rh">触れる制約</th>${L.map(x=>`<td>${x.cons.filter(seeCon).map(c=>`<button class="chip c" data-con="${c}">${c}</button>`).join(' ')||'—'}</td>`).join('')}</tr>
+ ${cust()?'':`<tr><th class="rh">開発規模</th>${L.map(x=>`<td>${esc(x.cost)}</td>`).join('')}</tr><tr><th class="rh">リスク</th>${L.map(x=>`<td>${esc(x.risk)}</td>`).join('')}</tr>`}</tbody></table></div>`;
+ if(o.open&&o.open.length&&!cust())h+=`<p class="note">まだ足りない材料：${esc(o.open.join('／'))}</p>`;
+ if(P)h+=pickForm(t);else if(!t.pick)h+=`<p class="note">${cust()?'企画が、それぞれの声の満たし方を比べて選びます。':'企画が選びます。'}</p>`;
+ return h}
+function orgHtml(t){
+ if(U.pend[t.id])return`<div class="blk"><p class="think">AI（${aiName()}）が、集まった声を整理しています</p></div>`;
+ const o=t.org;if(!o)return'';
+ const hasInt=t.notes.some(n=>n.vis==='internal'||(n.by==='customer'&&n.org!==ORG));
+ let h=`<div class="blk" id="org-${t.id}"><div class="ailbl">AIの整理（${srcLabel(o.src)}）</div>`;
+ if(o.note&&(!cust()||o.src==='script'||!hasInt))h+=`<p class="note" style="margin:4px 0">${esc(scrub(o.note))}</p>`;
+ if(o.split)h+=optsHtml(t);
+ else if(o.sum)h+=`<div class="gist"><span class="lbl">${o.wait?'いまの材料でまとめると（答え待ち）':'まとまった内容'}</span>${esc(scrub(o.sum))}</div>`;
+ if(t.pick)h+=`<div class="dec"><span class="lbl">企画が決めた方向（${esc(t.pick.at)}）</span><b>案${t.pick.opt}「${esc(scrub(t.pick.l))}」</b>${t.pick.text?`<p style="margin:4px 0">${esc(scrub(t.pick.text))}</p>`:'<p class="note">仕様には入れず、未決事項に残します。</p>'}${t.pick.pub?`<p style="margin:4px 0"><span class="lbl">理由</span>${esc(t.pick.pub)}</p>`:''}${!cust()&&t.pick.memo?`<div class="memo"><span class="lockb">社内メモ</span> ${esc(t.pick.memo)}</div>`:''}</div>`;
+ return h+'</div>'}
+function topicCard(t){
+ const st=stOf(t),ns=t.notes.filter(n=>noteView(n)!=='none');
+ let h=`<article class="card topic t-${st}" id="tp-${t.id}"><div class="ph"><b>${esc(t.t)}</b>${t.kind==='fact'?`<span class="kind k-fact">事実確認</span><span class="rc r-${t.to}">${ROLES[t.to].n}へ</span>`:'<span class="kind k-judge">判断</span><span class="rc r-planning">企画が判断</span>'}${t.vis==='internal'?'<span class="lockb">社内のみ</span>':''}<span class="st s-${st}">${STL[st]}</span></div><p style="margin:4px 0">${esc(t.q)}</p>`;
+ h+=ns.length?ns.map(noteHtml).join(''):`<p class="empty">まだ声はありません。${t.kind==='fact'?ROLES[t.to].n+'の回答を待っています。':''}</p>`;
+ h+=orgHtml(t);
+ if(S.role===t.to&&!ns.some(n=>n.by===S.role&&(!cust()||n.org===ORG)))h+=`<div class="row"><button data-ask="${t.id}">この論点に書く</button></div>`;
+ return h+'</article>'}
+function boardHtml(){
+ let h=banner();
+ if(S.stage!=='discuss')return h+'<p class="empty">議論が始まると、論点ごとに集まった声とAIの整理がここに並びます。</p>';
+ if(U.oerr&&!cust())h+=`<p class="warn">${esc(U.oerr)}</p>`;
+ secOrder().forEach(s=>{const ts=S.topics.filter(t=>t.sec===s&&seeTopic(t));if(ts.length)h+=`<h3 class="bsec">${esc(s)}</h3>`+ts.map(topicCard).join('')});
+ return h}
+function renderProps(){
+ const tabs=`<div class="tabs" role="group" aria-label="表示"><button data-tab="mine" aria-pressed="${U.tab==='mine'}">${ROLES[S.role].n}の作業</button><button data-tab="board" aria-pressed="${U.tab==='board'}">論点ボード</button></div>`;
+ $('#col-props').innerHTML=`<div class="colhead"><h2>${U.tab==='mine'?'あなたの作業':'論点ボード'}</h2>${tabs}</div>`+(U.tab==='mine'?deskHtml():boardHtml());
+}
+
+/* ---------- render: history ---------- */
+function renderHist(){
+ let h=`<div class="colhead"><h2>決定履歴</h2></div>`;
+ const list=S.hist.slice().reverse().filter(x=>x.k!=='pick'||seeTopic(topicById(x.tid)));
+ if(!list.length)h+=`<p class="empty">まだありません。議論を始めたとき、論点の方向を決めたとき、仕様書を承認したときに、ここに残ります。</p>`;
+ const lastV=(lastSpec()||{}).v;
+ h+=list.map(x=>{
+  const memo=!cust()&&x.memo?`<div class="memo"><span class="lockb">社内メモ</span> ${esc(x.memo)}</div>`:'';
+  if(x.k==='start')return`<article class="hist"><div class="ph"><span class="hv">開始</span><time>${esc(x.at)}</time><span class="rc r-planning">企画</span></div><h3>${esc(x.title)}</h3></article>`;
+  if(x.k==='pick')return`<article class="hist" id="hist-${x.id}"><div class="ph"><span class="hv">論点</span><time>${esc(x.at)}</time><span class="rc r-planning">企画</span><span class="st st-done">方向を決定</span></div><h3>${esc(x.title)}</h3><p class="note">${esc(scrub(x.opt))}</p>${x.pub?`<p><span class="lbl">理由</span>${esc(x.pub)}</p>`:''}${memo}<button class="chip" data-gotp="${x.tid}">論点を見る</button></article>`;
+  const sp=specAt(x.v),nb=sp?numbering(sp):{m:{}},ch=x.ch.filter(c=>seeVis(c.vis)),op=(x.open||[]).filter(o=>seeTopic(topicById(o.tid)));
+  return`<article class="hist${x.v===lastV?' new':''}" id="hist-${x.id}"><div class="ph"><span class="hv">v0.${x.v}</span><time>${esc(x.at)}</time><span class="rc r-planning">企画</span><span class="st st-done">承認</span></div><h3>${esc(x.title)}</h3>${ch.length?`<ul class="chg-list">${ch.map(c=>`<li><b class="ino">${c.k==='del'?'—':esc(nb.m[c.id]||'')}</b><div>${dHtml(c.b,c.a)}<span class="k">${c.k==='add'?'新しく追加':c.k==='del'?'削除':'変更'}</span></div></li>`).join('')}</ul>`:''}${x.pub?`<p><span class="lbl">説明</span>${esc(x.pub)}</p>`:''}${op.length?`<p class="note">未決事項 ${op.length}件：${esc(op.map(o=>o.t).join('、'))}</p>`:''}${memo}</article>`}).join('');
+ $('#col-hist').innerHTML=h;
+}
+function render(){
+ renderRoles();renderGuide();renderSpec();renderProps();renderHist();
+ document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+ if(U.guide>=0){try{const el=$(STEPS[U.guide].tg());el&&el.classList.add('hl')}catch(e){}}
+}
+
+/* ---------- dialogs ---------- */
+function dlg(title,body){$('#x-h').textContent=title;$('#x-b').innerHTML=body;if(!$('#dlg-x').open)$('#dlg-x').showModal()}
+function openCon(id){
+ const c=conById(id);if(!c||!seeVis(c.vis))return;
+ const ns=S.topics.filter(seeTopic).flatMap(t=>t.notes.filter(n=>(n.checks||[]).some(x=>x.cid===id)&&noteView(n)!=='none').map(n=>({t,n})));
+ dlg(`制約 ${c.id}　${c.t}`,`<p style="margin-top:0">${esc(c.d)}</p><p><span class="vd v-${esc(c.vd)}">${esc(c.vd)}</span> <span class="note">既定の判定</span>${c.vis==='internal'?' <span class="lockb">社内のみ</span>':''}</p><span class="lbl">この制約に触れた書き込み</span>${ns.length?`<ul>${ns.map(({t,n})=>{const x=n.checks.find(y=>y.cid===id),o=noteView(n)==='other';return`<li>「${esc(t.t)}」への${o?'他の園の声':esc(ROLES[n.by].n)+'の書き込み'}：${esc(x.verdict)}${o?'':' — '+esc(scrub(x.note))} <button class="chip" data-close data-gotp="${t.id}">見る</button></li>`}).join('')}</ul>`:'<p class="empty">なし</p>'}`);
+}
+function openTrace(id){
+ const vs=S.specs.filter(s=>s.items.some(i=>i.id===id));if(!vs.length)return;
+ const cur=(lastSpec().items.find(i=>i.id===id))||vs[vs.length-1].items.find(i=>i.id===id);if(!seeVis(cur.vis))return;
+ const t=topicById(cur.tid);
+ let h=`<p style="margin-top:0"><b>${esc(scrub(cur.t))}</b></p><p class="note">この行が、どの論点の、誰の声と判断を経て今の文になったかを、古い順に並べています。</p>`;
+ if(t){h+=`<div class="tr"><h3>論点：${esc(t.t)}</h3><p class="note" style="margin:0 0 4px">${esc(t.q)}</p>${t.notes.map(n=>{const v=noteView(n);if(v==='none')return'';return`<p style="margin:4px 0">${roleTag(n)} ${v==='other'?'<span class="note">他の園の声（非公開）</span>':esc(scrub(v==='pub'?n.pub:n.gist))}</p>`}).join('')}</div>`;
+  if(t.pick)h+=`<div class="tr"><h3>企画が方向を決定：案${t.pick.opt}「${esc(scrub(t.pick.l))}」</h3>${t.pick.pub?`<p style="margin:4px 0">${esc(t.pick.pub)}</p>`:''}${!cust()&&t.pick.memo?`<div class="memo"><span class="lockb">社内メモ</span> ${esc(t.pick.memo)}</div>`:''}</div>`}
+ let pv=null;vs.forEach(s=>{const i=s.items.find(x=>x.id===id),hh=S.hist.find(x=>x.k==='spec'&&x.v===s.v);if(i.t!==pv){h+=`<div class="tr"><div class="ph"><span class="hv">v0.${s.v}</span><time>${esc(s.at)}</time><span class="rc r-planning">企画</span><span class="st st-done">承認</span></div><h3>${pv==null?'仕様に入った':'文が変わった'}</h3><div>${dHtml(pv,i.t)}</div>${hh&&hh.pub?`<p class="note">${esc(hh.pub)}</p>`:''}</div>`;pv=i.t}});
+ if(t&&stOf(t)!=='spec')h+=`<div class="tr open"><h3>この論点で検討中の変更があります</h3><p class="note" style="margin:0">${STL[stOf(t)]}</p></div>`;
+ if(t)h+=`<button class="chip" data-close data-gotp="${t.id}">論点を見る</button>`;
+ dlg('仕様の経緯',h);
+}
+function openSummary(){
+ const t4=topicById('T4'),sp=lastSpec();let h='';
+ if(t4&&t4.pick&&sp){h+=`<div class="tr"><h3>1. 白紙からテーマ1行 → 論点 ${S.topics.length}件の骨組み</h3><p class="note" style="margin:0">何を決めればよいかを先にそろえ、論点ごとに答えを持っている人へ直接届けました。</p></div>
+ <div class="tr"><h3>2. 各担当が、自分の画面で答えた</h3><p style="margin:0">${RK.map(r=>`<span class="rc r-${r}">${ROLES[r].n}</span> ${S.topics.reduce((a,t)=>a+t.notes.filter(n=>n.by===r).length,0)}件`).join('　')}</p><p class="note" style="margin:4px 0 0">普段の言葉を要件の言葉にし、書いたその場で技術制約と照合しました。</p></div>
+ <div class="tr"><h3>3. 割れた論点だけを、選択肢で深く議論した</h3><p style="margin:0">「${esc(t4.t)}」：案${t4.org.opts.map(o=>o.id).join('・')}を比べ、案${t4.pick.opt}に決定</p></div>
+ <div class="tr"><h3>4. まとまった分を、一括で仕様にした</h3><p style="margin:0">仕様書 v0.${sp.v}：${sp.items.length}行／未決事項 ${sp.open.length}件</p></div>`}
+ h+=`<h3 style="font-size:15px">続けて試せること</h3><ul style="padding-left:1.1em"><li>お客様の画面で「散歩先でも写真を送りたい」と書く（園外からの送信の制約に触れると、その場で分かります）</li><li>営業の画面で「記録をいつまで残すか」に答え、もう一度ドラフトを作って v0.2 の赤入れを見る</li><li>開発の画面で制約を台帳に足し、これまでの書き込みと照合し直す</li><li>仕様書の各行の「経緯」で、どの論点・誰の声から来たかをたどる</li><li>「初期状態に戻す」で白紙に戻し、自分たちのテーマで始める（AI設定でGeminiにすると、どんなテーマでも論点を出せます）</li></ul><div class="row"><button class="pri" data-close>閉じて自由に試す</button></div>`;
+ dlg('体験したこと',h);
+}
+function fillAI(){
+ $('#ai-mode').value=AI.mode;$('#ai-key').value=AI.key;$('#ai-rem').checked=AI.remember;$('#ai-g').style.display=AI.mode==='gemini'?'':'none';
+ const ms=AI.models.length?AI.models.slice():[AI.model];if(!ms.includes(AI.model))ms.unshift(AI.model);
+ $('#ai-model').innerHTML=ms.map(m=>`<option${m===AI.model?' selected':''}>${esc(m)}</option>`).join('');
+}
+const aiSt=(t,c)=>{const e=$('#ai-st');e.textContent=t;e.className=c||'note'};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
+ if(ds.close!==undefined){const dl=b.closest('dialog');dl&&dl.close();if(!ds.gotp)return}
+ if(ds.role){S.role=ds.role;U.cmp=null;U.msg='';save();render();return}
+ if(b.id==='btn-demo'||ds.g==='start'){S=seed();U=freshU();U.guide=0;gEnter();return}
+ if(b.id==='btn-reset'){S=seed();U=freshU();save();render();return}
+ if(ds.g==='next'){gNext();return}
+ if(ds.g==='auto'){STEPS[U.guide].auto();return}
+ if(ds.g==='end'){U.guide=-1;U.fin=false;render();return}
+ if(ds.tab){U.tab=ds.tab;U.msg='';renderProps();return}
+ if(ds.gotp){goTopic(ds.gotp);return}
+ if(ds.trace){openTrace(ds.trace);return}
+ if(ds.con){openCon(ds.con);return}
+ if(ds.ask){U.ctopic[S.role]=ds.ask;U.tab='mine';render();const el=$('#ctext');if(el){el.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'});el.focus()}return}
+ if(b.id==='btn-skel'){genSkel();return}
+ if(b.id==='btn-start'){startDiscuss();return}
+ if(b.id==='btn-skadd'){S.skel.push({sec:'その他',t:'',q:'',to:'customer',kind:'fact',vis:'shared',kw:[],why:''});save();renderProps();return}
+ if(ds.skdel!==undefined){S.skel.splice(+ds.skdel,1);save();renderProps();return}
+ if(b.id==='btn-reth'){U.theme=S.theme?S.theme.t:'';S.theme=null;S.skel=null;S.stage='theme';save();render();return}
+ if(b.id==='btn-translate'){translate();return}
+ if(b.id==='btn-submit'){submitDraft();return}
+ if(b.id==='btn-discard'){U.draft=null;render();return}
+ if(ds.pickbtn){pick(ds.pickbtn);return}
+ if(b.id==='btn-draft'||b.id==='btn-redraft'){genDraft();return}
+ if(b.id==='btn-approve'){approve();return}
+ if(b.id==='btn-drop'){S.draft=null;U.dr={t:{},rm:{}};save();render();return}
+ if(b.id==='nt-add'){addTopic();return}
+ if(b.id==='nc-add'){addCon();return}
+ if(b.id==='btn-ai'){fillAI();aiSt('');$('#dlg-ai').showModal();return}
+ if(b.id==='ai-clear'){AI.key='';AI.mode='mock';saveAI();fillAI();render();aiSt('キーを消しました。模擬に戻しました。');return}
+ if(b.id==='ai-list'){if(!AI.key){aiSt('先にAPIキーを入れてください','err');return}aiSt('取得しています…');listModels().then(ms=>{if(!ms.length)throw new Error('使えるモデルが見つかりませんでした');AI.models=ms;if(!ms.includes(AI.model))AI.model=ms[0];saveAI();fillAI();aiSt(`${ms.length}件のモデルを取得しました。「${AI.model}」を選んでいます。`,'okt')}).catch(er=>aiSt(netMsg(er),'err'));return}
+ if(b.id==='ai-test'){if(!AI.key){aiSt('先にAPIキーを入れてください','err');return}aiSt('接続しています…');gemini('「接続できました」とだけ日本語で返してください。').then(t=>aiSt(`接続できました（${AI.model}）：${t.trim().slice(0,30)}`,'okt')).catch(er=>aiSt(netMsg(er),'err'));return}
+});
+document.addEventListener('input',e=>{
+ const t=e.target,ds=t.dataset;
+ if(t.id==='theme-t')U.theme=t.value;
+ else if(t.id==='ctext')U.compose[S.role]=t.value;
+ else if(t.id==='ai-key'){AI.key=t.value.trim();saveAI();renderRoles()}
+ else if(t.id==='d-gist'&&U.draft)U.draft.gist=t.value;
+ else if(t.id==='d-why'&&U.draft)U.draft.why=t.value;
+ else if(t.id==='d-pub'&&U.draft)U.draft.pub=t.value;
+ else if(ds.skf&&t.tagName!=='SELECT'){const[i,k]=ds.skf.split(':');S.skel[+i][k]=t.value;save()}
+ else if(ds.pf)U.picks[ds.pf][ds.k]=t.value;
+ else if(ds.dri)U.dr.t[ds.dri]=t.value;
+ else if(ds.ap)U.apr[ds.ap]=t.value;
+ else if(ds.nc)U.ncon[ds.nc]=t.value;
+ else if(ds.nt)U.nt[ds.nt]=t.value;
+});
+document.addEventListener('change',e=>{
+ const t=e.target,ds=t.dataset;
+ if(t.id==='cmp'){U.cmp=+t.value;renderSpec()}
+ else if(t.id==='ctopic')U.ctopic[S.role]=t.value;
+ else if(t.id==='cvis'){U.cvis=t.value;if(U.draft&&U.draft.by===S.role){U.draft.vis=t.value;renderProps()}}
+ else if(t.id==='d-topic'&&U.draft)U.draft.tid=t.value;
+ else if(t.id==='d-kind'&&U.draft)U.draft.kind=t.value;
+ else if(ds.skf&&t.tagName==='SELECT'){const[i,k]=ds.skf.split(':'),x=S.skel[+i];if(k==='to'){const[kind,to]=t.value.split(':');x.kind=kind;x.to=to}else x[k]=t.value;save()}
+ else if(ds.pick){const p=U.picks[ds.pick]||{};U.picks[ds.pick]={opt:t.value,pub:p.pub||'',memo:p.memo||''};renderProps()}
+ else if(ds.drm){U.dr.rm[ds.drm]=t.checked;renderSpec()}
+ else if(ds.dri)renderSpec();
+ else if(ds.nc)U.ncon[ds.nc]=t.value;
+ else if(ds.nt)U.nt[ds.nt]=t.value;
+ else if(t.id==='mode'){MODE=t.value;try{localStorage.setItem('minna-spec-mode',MODE)}catch(er){}renderRoles();renderGuide()}
+ else if(t.id==='ai-mode'){AI.mode=t.value;saveAI();fillAI();render()}
+ else if(t.id==='ai-rem'){AI.remember=t.checked;saveAI()}
+ else if(t.id==='ai-model'){AI.model=t.value;saveAI();render()}
+});
+document.addEventListener('keydown',e=>{
+ if(MODE!=='pres'||U.guide<0||document.querySelector('dialog[open]')||e.target.closest('textarea,input,select'))return;
+ if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();gKey()}
+});
+render();
+}
+</script>
+</body>
+</html>
