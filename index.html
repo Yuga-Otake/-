@@ -145,6 +145,14 @@ table.opts{border-collapse:collapse;width:100%;min-width:520px;font-size:14px;ba
 .opts label{display:flex;gap:6px;align-items:flex-start;cursor:pointer;font-weight:700}
 .opts input{margin-top:4px;width:18px;height:18px}
 .opts .sel{outline:2px solid var(--brick);outline-offset:-2px}
+.optc{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:8px 0;background:var(--panel)}
+.optc.sel{outline:2px solid var(--brick);outline-offset:-2px}
+.optc p{margin:4px 0}
+.optl{display:flex;gap:8px;align-items:center;font-weight:700;cursor:pointer;min-height:36px}
+.optl input{width:20px;height:20px}
+.fitl{list-style:none;margin:4px 0;padding:0;font-size:14px}
+.fitl li{padding:2px 0}
+.fitl .lv{font-size:17px;font-weight:700;margin-right:6px}
 .form{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .form label.f{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}
 .op{border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;background:var(--soft)}
@@ -199,7 +207,44 @@ details.add summary{cursor:pointer;font-size:13px;color:var(--mute);padding:6px 
 body.pres main,body.pres #guide{zoom:1.14}
 body.pres #guide b{font-size:19px}
 @media(max-width:1180px) and (min-width:861px){main{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"s p" "h p"}#col-hist{border-top:1px solid var(--line);border-right:1px solid var(--line)}}
-@media(max-width:860px){body{display:block;height:auto;padding-bottom:160px}main{display:block}.col{overflow:visible;border-right:0;border-bottom:1px solid var(--line)}.jump{display:flex;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 16px;border-bottom:1px solid var(--line);overflow-x:auto}.jump a{flex:none;color:var(--ink);font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);text-decoration:none}#guide{position:fixed;bottom:0;left:0;right:0;z-index:10;border-top:2px solid var(--ink);max-height:48vh;overflow:auto;box-shadow:0 -4px 12px rgb(0 0 0/.12)}.tools{margin-left:0}html{scroll-padding-top:56px}}
+.gfold{display:none}
+@media(max-width:860px){
+body{display:block;height:auto;padding-bottom:calc(var(--gh,160px) + 12px)}
+html{scroll-padding-top:60px;scroll-padding-bottom:calc(var(--gh,160px) + 8px)}
+header.top{padding:8px 12px;gap:8px}
+.brand p{display:none}
+.brand h1{font-size:18px}
+.roles{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.roles .lab{grid-column:1/-1;font-size:12px;margin:0}
+.roles button{align-items:center;padding:4px 2px;min-height:40px;font-size:14px}
+.roles button small{display:none}
+.tools{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px}
+.tools button,.tools select,.tools .aichip{flex:none}
+.tools button,.tools select{min-height:38px;padding:4px 10px;font-size:14px}
+main{display:block}
+.col{overflow:visible;border-right:0;padding:12px 14px 20px}
+body[data-view=spec] #col-props,body[data-view=spec] #col-hist,body[data-view=props] #col-spec,body[data-view=props] #col-hist,body[data-view=hist] #col-spec,body[data-view=hist] #col-props{display:none}
+.jump{display:flex;gap:4px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 10px;border-bottom:1px solid var(--line)}
+.jump button{flex:1;min-height:40px;padding:4px 6px;font-size:14px;border-radius:999px;position:relative}
+.jump button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.jump .badge{position:absolute;top:-4px;right:-2px;background:var(--brick);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;padding:0 4px;font-weight:700}
+#guide{position:fixed;bottom:0;left:0;right:0;z-index:10;border-top:2px solid var(--ink);max-height:44vh;overflow:auto;box-shadow:0 -4px 12px rgb(0 0 0/.12);padding:8px 12px calc(8px + env(safe-area-inset-bottom));gap:6px 10px}
+#guide .gb{flex-basis:100%}
+#guide b{font-size:15px}
+#guide p{font-size:14px}
+#guide.fold .gb p,#guide.fold .pt{display:none}
+.gfold{display:inline-flex}
+.gact{width:100%;flex-wrap:nowrap}
+.gact button{flex:none;padding:6px 12px}
+.gact .pri,.gact [data-g=auto]{flex:1}
+#guide .pt{display:none}
+.colhead h2{font-size:18px}
+.colhead .tabs{margin-left:0;width:100%}
+.colhead .tabs button{flex:1}
+.chip{min-height:32px;line-height:28px}
+.kan{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{padding:10px 12px}
+}
 @media(max-width:520px){.ai dl{grid-template-columns:minmax(0,1fr)}.roles button{padding:4px 9px}.brand h1{font-size:19px}}
 .theme{border-left:4px solid var(--brick);background:var(--soft);padding:6px 10px;border-radius:0 6px 6px 0;margin-bottom:10px;font-weight:700}
 .theme .lbl{font-weight:700}
@@ -240,7 +285,7 @@ label.f{display:block;font-size:13px;font-weight:700;margin:8px 0 3px}
 </header>
 <div id="guide" aria-live="polite"></div>
 <main>
-  <nav class="jump" aria-label="列へ移動"><a href="#col-spec">仕様書</a><a href="#col-props">作業と論点</a><a href="#col-hist">決定履歴</a></nav>
+  <nav class="jump" aria-label="表示する列"></nav>
   <section class="col" id="col-spec" aria-label="仕様書"></section>
   <section class="col" id="col-props" aria-label="あなたの作業と論点"></section>
   <section class="col" id="col-hist" aria-label="決定履歴"></section>
@@ -326,11 +371,15 @@ const T4ORG=withDev=>{
 
 /* ---------- state ---------- */
 const seed=()=>({v:4,role:'planning',n:100,stage:'theme',demo:false,theme:null,skel:null,skelSrc:'',topics:[],cons:CONS(),sites:SITES(),specs:[],draft:null,hist:[]});
-const freshU=()=>({tab:'mine',theme:'',compose:{},ctopic:{},cvis:'shared',think:false,draft:null,err:'',sthink:false,serr:'',pend:{},oerr:'',picks:{},dr:{t:{},rm:{}},apr:{pub:'',memo:''},dthink:false,derr:'',ncon:{},nt:{},cmp:null,guide:-1,gdone:false,fin:false,msg:''});
+const freshU=()=>({tab:'mine',theme:'',compose:{},ctopic:{},cvis:'shared',think:false,draft:null,err:'',sthink:false,serr:'',pend:{},oerr:'',picks:{},dr:{t:{},rm:{}},apr:{pub:'',memo:''},dthink:false,derr:'',ncon:{},nt:{},cmp:null,guide:-1,gdone:false,fin:false,msg:'',view:'props',gfold:false});
 let S,U=freshU();
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 if(!S||S.v!==4)S=seed();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mq=matchMedia('(max-width:860px)'),phone=()=>mq.matches;
+const VIEWS=[['spec','仕様書'],['props','作業と論点'],['hist','決定履歴']];
+function applyView(){document.body.dataset.view=U.view;const sp=lastSpec(),n=qCount(S.role);$('.jump').innerHTML=VIEWS.map(([v,l])=>`<button data-view="${v}" aria-pressed="${U.view===v}">${v==='spec'?`仕様書 ${sp?'v0.'+sp.v:''}`:l}${v==='props'&&n?`<span class="badge">${n}</span>`:''}${v==='spec'&&S.draft&&S.role==='planning'?'<span class="badge">!</span>':''}</button>`).join('')}
+function showColOf(el){if(!phone()||!el)return;const c=el.closest('.col');if(c){const v=c.id.slice(4);if(U.view!==v){U.view=v;applyView()}}}
 let MODE='self';try{MODE=localStorage.getItem('minna-spec-mode')||'self'}catch(e){}
 
 /* ---------- visibility (demo switch, not access control) ---------- */
@@ -606,7 +655,7 @@ function addCon(){
  let hit=0;S.topics.forEach(tp=>tp.notes.forEach(n=>{if(c.kw.some(k=>(n.raw+n.gist).includes(k))&&!(n.checks||[]).some(x=>x.cid===c.id)){(n.checks=n.checks||[]).push({cid:c.id,verdict:c.vd,note:c.d,isNew:true});hit++}}));
  U.ncon={};U.msg=`制約 ${c.id} を台帳に足し、これまでの書き込みと照合しました。触れる書き込み：${hit}件。`;save();render();
 }
-function go(id){requestAnimationFrame(()=>{const el=document.getElementById(id);if(el){el.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2400)}})}
+function go(id){requestAnimationFrame(()=>{const el=document.getElementById(id);if(el){showColOf(el);el.scrollIntoView({block:'start',behavior:reduce?'auto':'smooth'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2400)}})}
 function goTopic(id){U.tab='board';renderProps();go('tp-'+id)}
 
 /* ---------- guided demo ---------- */
@@ -623,9 +672,9 @@ const STEPS=[
  {role:'planning',tab:'mine',t:'企画がドラフトを確かめて、承認する',d:'仕様書の列にドラフト v0.1 が出ました。各行に、どの論点・誰の声から来たかが付いています。文は直せます。お客様への説明は入力済みです。「承認して v0.1 にする」を押してください。',pt:'仕様の1行1行が、議論のどこから来たかをたどれます。',tg:()=>'#draftrev',enter(){if(!U.apr.pub)U.apr={pub:DEMO.apPub,memo:DEMO.apMemo}},done:()=>S.specs.length>0,auto:approve},
  {role:'customer',tab:'mine',t:'仕様が、お客様の画面に返る',d:'お客様の画面に戻りました。自分の言葉が仕様のどの行になったか、どの案が選ばれ、なぜかが見えます。他の園の原文、営業の社内情報、料金の論点、社内メモは表示されません。',pt:'白紙から、全員の声が仕様 v0.1 になりました。',tg:()=>'#reflect'}];
 function gEnter(){const st=STEPS[U.guide];S.role=st.role;U.tab=st.tab;U.gdone=false;U.msg='';st.enter&&st.enter();save();render();
- requestAnimationFrame(()=>{try{const el=$(st.tg());if(el)el.scrollIntoView({block:'center',behavior:reduce?'auto':'smooth'})}catch(e){}})}
+ requestAnimationFrame(()=>{try{const el=$(st.tg());if(el){showColOf(el);el.scrollIntoView({block:phone()?'start':'center',behavior:reduce?'auto':'smooth'})}}catch(e){}})}
 function gCheck(){if(U.guide<0)return;const st=STEPS[U.guide];if(st.done&&st.done()&&!U.gdone){U.gdone=true;if(st.autoNext){U.guide++;gEnter()}else render()}}
-function gNext(){if(U.guide>=STEPS.length-1){U.guide=-1;U.fin=true;render();if(MODE==='self')openSummary();return}U.guide++;gEnter()}
+function gNext(){if(U.guide>=STEPS.length-1){U.guide=-1;U.fin=true;U.gfold=true;render();if(MODE==='self')openSummary();return}U.guide++;gEnter()}
 function gKey(){const st=STEPS[U.guide];if(!st.done||U.gdone)gNext();else st.auto()}
 
 /* ---------- render: header + guide ---------- */
@@ -635,11 +684,12 @@ function renderRoles(){
 }
 function renderGuide(){
  const g=$('#guide');
- if(U.guide<0){g.innerHTML=`<div class="gb"><b>${U.fin?'デモはここまでです。':'白紙から、議論で仕様をつくるプロトタイプです。'}</b><p>${U.fin?'続けて、好きな立場で書き込んでみてください（例：お客様として「散歩先でも写真を送りたい」と書くと、園外からの送信の制約に触れると分かります。営業として「記録をいつまで残すか」に答えて、もう一度ドラフトを作ると v0.2 の赤入れが出ます）。':'企画がテーマを1行書くと、AIが決めるべき論点を出します。お客様・営業・開発は、それぞれの画面で普段の言葉で答えます。AIは答えを要件の言葉にして技術制約と照合し、割れた論点を選択肢にします。まとまったら、仕様書を一括でドラフトします。AIの応答は模擬です（AI設定から自分のGemini APIキーにも切り替えられます）。'}</p></div><div class="gact"><button class="pri" data-g="start">${U.fin?'もう一度デモを見る':'デモを始める（約3分）'}</button></div>`;return}
+ if(U.guide<0){g.classList.toggle('fold',!!U.gfold);g.innerHTML=`<div class="gb"><b>${U.fin?'デモはここまでです。':'白紙から、議論で仕様をつくるプロトタイプです。'}</b><p>${U.fin?'続けて、好きな立場で書き込んでみてください（例：お客様として「散歩先でも写真を送りたい」と書くと、園外からの送信の制約に触れると分かります。営業として「記録をいつまで残すか」に答えて、もう一度ドラフトを作ると v0.2 の赤入れが出ます）。':'企画がテーマを1行書くと、AIが決めるべき論点を出します。お客様・営業・開発は、それぞれの画面で普段の言葉で答えます。AIは答えを要件の言葉にして技術制約と照合し、割れた論点を選択肢にします。まとまったら、仕様書を一括でドラフトします。AIの応答は模擬です（AI設定から自分のGemini APIキーにも切り替えられます）。'}</p></div><div class="gact"><button class="pri" data-g="start">${U.fin?'もう一度デモを見る':'デモを始める（約3分）'}</button><button class="gfold" data-g="fold" aria-expanded="${!U.gfold}">${U.gfold?'説明を開く':'たたむ'}</button></div>`;return}
  const st=STEPS[U.guide],i=U.guide,can=!st.done||U.gdone;
+g.classList.toggle('fold',!!U.gfold);
  g.innerHTML=`<div class="dots" aria-hidden="true">${STEPS.map((_,k)=>`<i class="${k<i?'ok':k===i?'on':''}"></i>`).join('')}</div>
  <div class="gb"><b>${i+1}/${STEPS.length}　${esc(st.t)}　<span class="rc r-${st.role}">${ROLES[st.role].n}の画面</span></b><p>${esc(st.d)}</p>${MODE==='self'?`<div class="pt">ここがポイント：${esc(st.pt)}</div>`:'<p class="note">→キー・スペース・PageDown（プレゼンター用リモコン）で進めます</p>'}</div>
- <div class="gact">${can?`<button class="pri" data-g="next">${i===STEPS.length-1?'デモを終えて自由に試す':U.gdone?'できました。次へ':'次へ'}</button>`:`<button data-g="auto">代わりに操作する</button>`}<button data-g="end">終了</button></div>`;
+ <div class="gact">${can?`<button class="pri" data-g="next">${i===STEPS.length-1?'デモを終えて自由に試す':U.gdone?'できました。次へ':'次へ'}</button>`:`<button data-g="auto">代わりに操作する</button>`}<button data-g="end">終了</button><button class="gfold" data-g="fold" aria-expanded="${!U.gfold}">${U.gfold?'説明を開く':'たたむ'}</button></div>`;
 }
 
 /* ---------- render: spec column ---------- */
@@ -765,11 +815,13 @@ function pickForm(t){const f=U.picks[t.id];if(!f)return`<p class="note" style="m
 function optsHtml(t){
  const o=t.org,L=o.opts,P=S.role==='planning'&&!t.pick,f=U.picks[t.id];
  const scenes=[...new Set(L.flatMap(x=>x.fit.map(y=>y.s)))];
- let h=`<div class="scroll" id="opts-${t.id}"><table class="opts"><thead><tr><th class="rh">案</th>${L.map(x=>`<th class="${(f&&f.opt===x.id)||(t.pick&&t.pick.opt===x.id)?'sel':''}">${P?`<label><input type="radio" name="pk-${t.id}" data-pick="${t.id}" value="${x.id}"${f&&f.opt===x.id?' checked':''}> 案${x.id}</label>`:`案${x.id}`}<div>${esc(scrub(x.l))}</div></th>`).join('')}</tr></thead><tbody>
+ let h=phone()?`<div id="opts-${t.id}">${L.map(x=>`<div class="optc${(f&&f.opt===x.id)||(t.pick&&t.pick.opt===x.id)?' sel':''}">${P?`<label class="optl"><input type="radio" name="pk-${t.id}" data-pick="${t.id}" value="${x.id}"${f&&f.opt===x.id?' checked':''}> 案${x.id}　${esc(scrub(x.l))}</label>`:`<b>案${x.id}　${esc(scrub(x.l))}</b>`}<p>${esc(scrub(cust()?(x.c||x.l):x.d))}</p><ul class="fitl">${x.fit.map(y=>`<li><span class="lv">${esc(y.lv)}</span>${esc(scrub(y.s))}${cust()||!y.n?'':'：'+esc(y.n)}</li>`).join('')}</ul><p class="note">触れる制約：${x.cons.filter(seeCon).map(c=>`<button class="chip c" data-con="${c}">${c}</button>`).join(' ')||'なし'}${cust()?'':`　開発規模：${esc(x.cost)}<br>リスク：${esc(x.risk)}`}</p></div>`).join('')}</div>`:`<div class="scroll" id="opts-${t.id}"><table class="opts"><thead><tr><th class="rh">案</th>${L.map(x=>`<th class="${(f&&f.opt===x.id)||(t.pick&&t.pick.opt===x.id)?'sel':''}">${P?`<label><input type="radio" name="pk-${t.id}" data-pick="${t.id}" value="${x.id}"${f&&f.opt===x.id?' checked':''}> 案${x.id}</label>`:`案${x.id}`}<div>${esc(scrub(x.l))}</div></th>`).join('')}</tr></thead><tbody>
  <tr><th class="rh">内容</th>${L.map(x=>`<td>${esc(scrub(cust()?(x.c||x.l):x.d))}</td>`).join('')}</tr>
  ${scenes.map(s=>`<tr><th class="rh">${esc(scrub(s))}</th>${L.map(x=>{const y=x.fit.find(z=>z.s===s);return`<td>${y?`<span class="lv">${esc(y.lv)}</span>${cust()?'':esc(y.n)}`:'—'}</td>`}).join('')}</tr>`).join('')}
  <tr><th class="rh">触れる制約</th>${L.map(x=>`<td>${x.cons.filter(seeCon).map(c=>`<button class="chip c" data-con="${c}">${c}</button>`).join(' ')||'—'}</td>`).join('')}</tr>
  ${cust()?'':`<tr><th class="rh">開発規模</th>${L.map(x=>`<td>${esc(x.cost)}</td>`).join('')}</tr><tr><th class="rh">リスク</th>${L.map(x=>`<td>${esc(x.risk)}</td>`).join('')}</tr>`}</tbody></table></div>`;
+ return h+optsTail(t,o,P)}
+function optsTail(t,o,P){let h='';
  if(o.open&&o.open.length&&!cust())h+=`<p class="note">まだ足りない材料：${esc(o.open.join('／'))}</p>`;
  if(P)h+=pickForm(t);else if(!t.pick)h+=`<p class="note">${cust()?'企画が、それぞれの声の満たし方を比べて選びます。':'企画が選びます。'}</p>`;
  return h}
@@ -818,8 +870,12 @@ function renderHist(){
 function render(){
  renderRoles();renderGuide();renderSpec();renderProps();renderHist();
  document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
- if(U.guide>=0){try{const el=$(STEPS[U.guide].tg());el&&el.classList.add('hl')}catch(e){}}
+ if(U.guide>=0){try{const el=$(STEPS[U.guide].tg());if(el){el.classList.add('hl');showColOf(el)}}catch(e){}}
+ applyView();
 }
+const setGH=()=>document.documentElement.style.setProperty('--gh',(phone()?$('#guide').offsetHeight:0)+'px');
+new ResizeObserver(setGH).observe($('#guide'));
+mq.addEventListener('change',()=>{render();setGH()});
 
 /* ---------- dialogs ---------- */
 function dlg(title,body){$('#x-h').textContent=title;$('#x-b').innerHTML=body;if(!$('#dlg-x').open)$('#dlg-x').showModal()}
@@ -860,12 +916,14 @@ const aiSt=(t,c)=>{const e=$('#ai-st');e.textContent=t;e.className=c||'note'};
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const ds=b.dataset;
  if(ds.close!==undefined){const dl=b.closest('dialog');dl&&dl.close();if(!ds.gotp)return}
- if(ds.role){S.role=ds.role;U.cmp=null;U.msg='';save();render();return}
+ if(ds.role){S.role=ds.role;U.cmp=null;U.msg='';if(phone()&&U.guide<0)U.view='props';save();render();return}
  if(b.id==='btn-demo'||ds.g==='start'){S=seed();U=freshU();U.guide=0;gEnter();return}
  if(b.id==='btn-reset'){S=seed();U=freshU();save();render();return}
  if(ds.g==='next'){gNext();return}
  if(ds.g==='auto'){STEPS[U.guide].auto();return}
- if(ds.g==='end'){U.guide=-1;U.fin=false;render();return}
+ if(ds.g==='fold'){U.gfold=!U.gfold;renderGuide();return}
+ if(ds.view){U.view=ds.view;applyView();window.scrollTo({top:$('main').offsetTop,behavior:'auto'});return}
+ if(ds.g==='end'){U.guide=-1;U.fin=false;U.gfold=true;render();return}
  if(ds.tab){U.tab=ds.tab;U.msg='';renderProps();return}
  if(ds.gotp){goTopic(ds.gotp);return}
  if(ds.trace){openTrace(ds.trace);return}
